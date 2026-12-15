@@ -93,6 +93,10 @@ button:disabled{opacity:.48;cursor:default}
 .slot{height:100%;max-height:100%;border:2px solid #f5f5f5;border-radius:clamp(7px,1.5vw,19px);background:linear-gradient(145deg,#27292a,#141718);box-shadow:0 2px 7px #0007;display:flex;align-items:center;justify-content:center;text-align:center;min-width:0}
 .slot.filled{background:radial-gradient(ellipse at 50% 30%,#37565e,#12191d 75%);border-color:#b7d5da;flex-direction:column;gap:8px;padding:4px;font-size:clamp(9px,1.2vw,17px);font-weight:bold}
 .slot.filled b{font-size:clamp(18px,3vw,48px)}
+/* Graficzne karty rozgrywki: pełny obraz, bez przycinania etykiety. */
+.slot.filled.graphic{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:hidden}
+.hand-card-art{display:block;width:100%;height:100%;min-height:0;object-fit:contain;object-position:center;filter:drop-shadow(0 2px 3px #0008);user-select:none;pointer-events:none}
+
 .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(3px,.9vh,9px)}
 .actions .red{font-size:clamp(9px,2vw,29px);min-height:0;height:clamp(23px,7vh,65px);padding:2px 3px;white-space:nowrap}
 .pitch{height:100%;min-width:0;min-height:0;background:#082b05;display:flex;align-items:center;justify-content:center;overflow:hidden}

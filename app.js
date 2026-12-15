@@ -29,9 +29,16 @@ function render(next){
     const card=next.hand[i];
     if(card){
       slot.classList.add('filled');
-      const icon=document.createElement('b');icon.textContent='⚽';
-      const txt=document.createElement('span');txt.textContent=card.name;
-      slot.append(icon,txt);
+      if(card.image){
+        slot.classList.add('graphic');
+        const image=document.createElement('img');image.className='hand-card-art';image.src=card.image;image.alt=card.name;
+        image.draggable=false;
+        slot.append(image);
+      }else{
+        const icon=document.createElement('b');icon.textContent='⚽';
+        const txt=document.createElement('span');txt.textContent=card.name;
+        slot.append(icon,txt);
+      }
     }
     el('hand').append(slot);
   }
