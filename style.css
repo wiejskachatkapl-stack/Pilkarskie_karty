@@ -31,6 +31,11 @@ button:disabled{opacity:.48;cursor:default}
 .separator::before,.separator::after{content:"";height:1px;background:#405053;flex:1}
 .local-info{margin:10px 0 0;font-size:11px;color:#c1cdcf;line-height:1.4;text-align:center}
 .message{min-height:1em;margin:5px 0 0;font-size:13px;color:#ffb5a8;text-align:center;line-height:1.4}
+.install-app{width:100%;display:flex;justify-content:center;align-items:center;gap:8px;margin-top:8px;min-height:34px;padding:7px 10px;border:1px solid #80c47c;color:#e5f9df;background:#17391cba;border-radius:8px;font-size:12px;font-weight:800;letter-spacing:.02em;cursor:pointer}
+.install-app:hover{background:#27512ac9}
+.install-app:focus-visible{outline:2px solid #ffdc61;outline-offset:3px}
+.install-app[hidden]{display:none!important}
+.install-app span{font-size:17px;font-weight:500;line-height:1}
 @media (max-width:700px) and (orientation:portrait){
   .lobby{padding:12px;place-items:center}
   .start-hero{inset:0;min-height:0;aspect-ratio:auto}
