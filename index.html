@@ -11,19 +11,28 @@
 </head>
 <body>
   <main id="lobby" class="lobby">
+    <section class="start-hero" aria-label="Piłkarska gra karciana">
+      <h1 class="visually-hidden">Piłkarska gra karciana</h1>
+      <picture class="start-picture">
+        <source media="(max-width: 700px) and (orientation: portrait)" srcset="./assets/tlo-karty-pion.webp">
+        <img class="start-scene" src="./assets/tlo-karty.webp" alt="Piłkarska gra karciana: sześć ożywionych kart rozgrywa mecz na stadionie">
+      </picture>
+    </section>
     <section class="start-panel">
-      <h1>PIŁKARSKA<br>GRA KARCIANA</h1>
-      <form id="roomForm">
-        <label for="nick">Nick gracza</label>
-        <input id="nick" maxlength="24" autocomplete="nickname" placeholder="Twój nick" required>
-        <button id="create" type="submit" class="red">UTWÓRZ POKÓJ</button>
-        <div class="separator"></div>
-        <label for="code">Kod pokoju</label>
-        <input id="code" maxlength="5" autocomplete="off" placeholder="KOD" autocapitalize="characters">
-        <button id="join" type="button" class="red">DOŁĄCZ DO POKOJU</button>
-      </form>
-      <p class="local-info">Tryb testowy — pokoje w kartach tej samej przeglądarki.</p>
-      <p id="lobbyStatus" class="message" aria-live="polite"></p>
+      <div class="start-content">
+        <h2>Rozpocznij grę</h2>
+        <form id="roomForm">
+          <label for="nick">Nick gracza</label>
+          <input id="nick" maxlength="24" autocomplete="nickname" placeholder="Wpisz swój nick" required>
+          <button id="create" type="submit" class="start-button start-primary">UTWÓRZ POKÓJ <span aria-hidden="true">+</span></button>
+          <div class="separator" aria-hidden="true"><span>lub</span></div>
+          <label for="code">Kod pokoju</label>
+          <input id="code" maxlength="5" autocomplete="off" placeholder="Wpisz kod pokoju" autocapitalize="characters">
+          <button id="join" type="button" class="start-button start-secondary">DOŁĄCZ DO POKOJU <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="local-info">Tryb testowy — pokoje w kartach tej samej przeglądarki.</p>
+        <p id="lobbyStatus" class="message" aria-live="polite"></p>
+      </div>
     </section>
   </main>
 
