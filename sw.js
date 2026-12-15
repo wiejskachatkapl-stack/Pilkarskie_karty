@@ -1,11 +1,11 @@
 'use strict';
 // Use a scope-specific cache name to avoid interfering with other GitHub Pages apps.
-const VERSION='1008';
+const VERSION='1009';
 const SCOPE=self.registration.scope;
 const PREFIX='pgk-pwa:'+SCOPE+':';
 const CACHE=PREFIX+VERSION;
 const FILES=[
-  './','./index.html','./style.css?v=1008','./app.js','./local-game.js','./pwa.js',
+  './','./index.html','./style.css?v=1009','./app.js','./local-game.js','./pwa.js',
   './manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png',
   './icons/icon-maskable-512.png','./icons/favicon.png',
   './assets/polska.webp','./assets/brazylia.webp','./assets/boisko.webp',

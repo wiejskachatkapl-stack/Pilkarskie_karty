@@ -6,6 +6,13 @@ button,input{font:inherit}
 button{cursor:pointer}
 button:disabled{opacity:.48;cursor:default}
 .hidden{display:none!important}
+/* Ekran powitalny: 1,8 s ekspozycji + 0,2 s wygaszenia. */
+.splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#214b23 0%,#10201a 36%,#050d13 78%);animation:splash-out .2s ease 1.8s forwards;user-select:none}
+.splash-center{width:100%;padding:20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.splash-center img{display:block;width:clamp(112px,28vw,192px);height:auto;max-height:42vh;object-fit:contain;border-radius:20%;box-shadow:0 12px 45px #000b,0 0 30px #4cc44735}
+.splash-title{font-size:clamp(20px,4.6vw,36px);line-height:1.04;font-weight:900;letter-spacing:-.03em;color:#fff;text-shadow:0 2px 6px #000}
+@keyframes splash-out{from{opacity:1;visibility:visible}to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.splash{animation:splash-out 0s linear 2s forwards}}
 /* Start v1007 — grafika na cały ekran, formularz centralnie. */
 .lobby{height:100vh;height:100dvh;position:relative;isolation:isolate;display:grid;place-items:center;grid-template-columns:1fr;padding:clamp(10px,2.4vw,25px);background:#071015;overflow:auto}
 .start-hero{position:absolute;inset:0;min-width:0;min-height:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:-1;background:#071015}

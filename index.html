@@ -9,12 +9,18 @@
   <link rel="icon" href="./icons/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <title>Piłkarska gra karciana</title>
-  <link rel="stylesheet" href="./style.css?v=1008">
+  <link rel="stylesheet" href="./style.css?v=1009">
   <script defer src="./local-game.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./pwa.js"></script>
 </head>
 <body>
+  <div class="splash" id="splash" aria-hidden="true">
+    <div class="splash-center">
+      <img src="./icons/icon-192.png" alt="" width="192" height="192" fetchpriority="high">
+      <div class="splash-title">PIŁKARSKA<br>GRA KARCIANA</div>
+    </div>
+  </div>
   <main id="lobby" class="lobby">
     <section class="start-hero" aria-label="Piłkarska gra karciana">
       <h1 class="visually-hidden">Piłkarska gra karciana</h1>
