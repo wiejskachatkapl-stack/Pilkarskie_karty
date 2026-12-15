@@ -44,18 +44,21 @@ button:disabled{opacity:.48;cursor:default}
 .install-app[hidden]{display:none!important}
 .install-app span{font-size:17px;font-weight:500;line-height:1}
 @media (max-width:700px) and (orientation:portrait){
-  .lobby{padding:12px;place-items:center}
+  /* Więcej widocznego tła i niższe położenie kompaktowego logowania. */
+  .lobby{padding:clamp(45px,16dvh,125px) 12px 12px;place-items:center}
   .start-hero{inset:0;min-height:0;aspect-ratio:auto}
   .start-scene{object-fit:cover;object-position:center}
-  .start-panel{width:min(320px,100%);padding:17px;background:rgba(7,15,19,.76);border-radius:15px}
-  .start-content h2{font-size:22px;margin-bottom:12px}
-  #roomForm{gap:5px}
-  #roomForm label{font-size:13px}
-  #roomForm input{font-size:16px;padding:9px 12px;min-height:44px;background:#0b1417e8}
-  .start-button{min-height:44px;padding:9px 13px;font-size:14px}
-  .separator{margin:3px 0}
-  .local-info{margin-top:8px;font-size:11px}
-  .message{margin-top:4px;min-height:1em;font-size:12px}
+  .start-panel{width:min(282px,100%);padding:12px 13px;background:rgba(7,15,19,.76);border-radius:13px}
+  .start-content h2{font-size:19px;margin-bottom:8px}
+  #roomForm{gap:4px}
+  #roomForm label{font-size:12px}
+  #roomForm input{font-size:16px;padding:7px 10px;min-height:40px;background:#0b1417e8}
+  .start-button{min-height:40px;padding:7px 10px;font-size:12px}
+  .start-button span{font-size:19px}
+  .separator{margin:2px 0}
+  .install-app{min-height:32px;margin-top:6px;padding:5px 8px;font-size:11px}
+  .local-info{margin-top:6px;font-size:10px;line-height:1.3}
+  .message{margin-top:3px;min-height:1em;font-size:11px}
 }
 @media (max-height:500px) and (orientation:landscape){
   .lobby{padding:5px;place-items:center}
