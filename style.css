@@ -45,7 +45,7 @@ button:disabled{opacity:.48;cursor:default}
 .install-app span{font-size:17px;font-weight:500;line-height:1}
 @media (max-width:700px) and (orientation:portrait){
   /* Więcej widocznego tła i niższe położenie kompaktowego logowania. */
-  .lobby{padding:clamp(45px,16dvh,125px) 12px 12px;place-items:center}
+  .lobby{padding:12px 12px max(18px,4dvh,calc(env(safe-area-inset-bottom) + 10px));place-items:end center}
   .start-hero{inset:0;min-height:0;aspect-ratio:auto}
   .start-scene{object-fit:cover;object-position:center}
   .start-panel{width:min(282px,100%);padding:12px 13px;background:rgba(7,15,19,.76);border-radius:13px}
