@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#11181a">
+  <title>Piłkarska gra karciana</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./local-game.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <main id="lobby" class="lobby">
+    <section class="start-panel">
+      <h1>PIŁKARSKA<br>GRA KARCIANA</h1>
+      <form id="roomForm">
+        <label for="nick">Nick gracza</label>
+        <input id="nick" maxlength="24" autocomplete="nickname" placeholder="Twój nick" required>
+        <button id="create" type="submit" class="red">UTWÓRZ POKÓJ</button>
+        <div class="separator"></div>
+        <label for="code">Kod pokoju</label>
+        <input id="code" maxlength="5" autocomplete="off" placeholder="KOD" autocapitalize="characters">
+        <button id="join" type="button" class="red">DOŁĄCZ DO POKOJU</button>
+      </form>
+      <p class="local-info">Tryb testowy — pokoje w kartach tej samej przeglądarki.</p>
+      <p id="lobbyStatus" class="message" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <main id="game" class="game hidden">
+    <section class="panel">
+      <header class="topline"><span>Gracz: <strong id="playerNick"></strong></span><button class="room-label" id="copyRoom" title="Kopiuj kod pokoju">Pokój: <strong id="roomCode"></strong></button></header>
+      <div class="teams">
+        <div class="team"><img src="./assets/polska.webp" alt="Karta Polski: flaga, godło, A, O, P"><span id="nick0" class="team-nick"></span></div>
+        <div class="team"><img src="./assets/brazylia.webp" alt="Karta Brazylii: flaga, godło, A, O, P"><span id="nick1" class="team-nick"></span></div>
+      </div>
+      <div class="score" aria-label="Wynik"><span id="score0">0</span><span class="colon">:</span><span id="score1">0</span></div>
+      <p id="gameNotice" class="game-notice" aria-live="polite"></p>
+      <div class="hand" id="hand" aria-label="Twoje pięć miejsc na karty"></div>
+      <div class="actions">
+        <button id="draw" class="red">DOBIERZ KARTĘ</button>
+        <button id="roll" class="red">RZUĆ KOSTKĄ</button>
+        <button id="exit" class="red">WYJŚCIE</button>
+        <button id="table" class="red">TABELA LIGI</button>
+      </div>
+    </section>
+    <section class="pitch" aria-label="Boisko z pięcioma strefami">
+      <div class="pitch-inner">
+        <img src="./assets/boisko.webp" alt="Pionowe boisko z pięcioma pasami murawy i dwiema bramkami">
+        <span class="ball" id="ball" aria-label="Pozycja piłki">⚽</span>
+        <div id="diceBadge" class="dice hidden" aria-live="polite"><span id="diceFace"></span><small id="diceWho"></small></div>
+      </div>
+    </section>
+  </main>
+  <dialog id="league"><h2>Tabela ligi</h2><p>To wersja testowa. Zasady ligi i zapis wyników dodamy po ustaleniu mechaniki gry.</p><table><thead><tr><th>Państwo</th><th>M</th><th>Pkt</th></tr></thead><tbody><tr><td>Polska</td><td>—</td><td>—</td></tr><tr><td>Brazylia</td><td>—</td><td>—</td></tr></tbody></table><button id="closeLeague" class="red">ZAMKNIJ</button></dialog>
+</body>
+</html>

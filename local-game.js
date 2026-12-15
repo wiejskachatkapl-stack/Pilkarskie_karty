@@ -1,0 +1,67 @@
+'use strict';
+// Lokalna warstwa danych. Później można zastąpić ją adapterem Firebase.
+(function(root) {
+  function createStore(storage, random = Math.random, scope = 'pgk-local-v1002:') {
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const teams = ['Polska','Brazylia'];
+    const roomKey = code => scope + 'room:' + code;
+    const randomString = (n, chars) => Array.from({length:n},()=>chars[Math.floor(random()*chars.length)]).join('');
+    function codeOf(raw){return String(raw||'').trim().toUpperCase();}
+    function load(code){const item=storage.getItem(roomKey(code));return item?JSON.parse(item):null;}
+    function save(room){storage.setItem(roomKey(room.code),JSON.stringify(room));}
+    function nickOf(raw) {
+      const nick=typeof raw==='string'?raw.trim():'';
+      if(!nick||nick.length>24||/[\u0000-\u001F\u007F]/.test(nick))throw Error('Wpisz nick od 1 do 24 znaków.');
+      return nick;
+    }
+    function newPlayer(nick){return {nick,token:randomString(40,'0123456789abcdef'),hand:[]};}
+    function locate(session) {
+      const room=load(codeOf(session?.code));
+      if(!room)throw Error('Pokój nie istnieje w tej przeglądarce.');
+      const slot=room.players.findIndex(p=>p&&p.token===session?.token);
+      if(slot<0)throw Error('Sesja wygasła.');
+      return {room,slot,player:room.players[slot]};
+    }
+    function snapshot(room,slot) {
+      return {code:room.code,slot,nick:room.players[slot].nick,
+        players:room.players.map((p,i)=>p?{nick:p.nick,team:teams[i],handCount:p.hand.length}:null),
+        score:room.score,ball:room.ball,hand:room.players[slot].hand,dice:room.dice,notice:room.notice};
+    }
+    function credentials(room,slot){return {code:room.code,token:room.players[slot].token,state:snapshot(room,slot)};}
+    function run(action,data={}) {
+      if(action==='create'){
+        const nick=nickOf(data.nick);let code;
+        do{code=randomString(5,alphabet);}while(load(code));
+        const room={code,players:[newPlayer(nick),null],score:[0,0],ball:3,dice:null,notice:'Oczekiwanie na drugiego gracza.'};
+        save(room);return credentials(room,0);
+      }
+      if(action==='join'){
+        const nick=nickOf(data.nick),room=load(codeOf(data.code));
+        if(!room)throw Error('Nie znaleziono pokoju w tej przeglądarce. To lokalny tryb testowy.');
+        const slot=room.players.findIndex(p=>!p);
+        if(slot<0)throw Error('Pokój jest pełny.');
+        if(room.players.some(p=>p?.nick.toLowerCase()===nick.toLowerCase()))throw Error('Ten nick jest już zajęty w tym pokoju.');
+        room.players[slot]=newPlayer(nick);room.notice=nick+' dołączył do pokoju.';
+        save(room);return credentials(room,slot);
+      }
+      const {room,slot,player}=locate(data);
+      if(action==='state')return snapshot(room,slot);
+      if(action==='draw'){
+        if(player.hand.length>=5)throw Error('Masz już 5 kart.');
+        player.hand.push({id:randomString(10,'0123456789abcdef'),name:'Karta testowa '+(1+Math.floor(random()*6))});
+        room.notice=player.nick+' dobrał kartę.';
+      }else if(action==='roll'){
+        room.dice={value:1+Math.floor(random()*6),nick:player.nick};
+        room.notice=player.nick+' wyrzucił '+room.dice.value+'.';
+      }else if(action==='leave'){
+        room.players[slot]=null;room.notice=player.nick+' opuścił pokój.';
+        if(room.players.some(Boolean))save(room);else storage.removeItem(roomKey(room.code));
+        return {ok:true};
+      }else throw Error('Nieznana operacja.');
+      save(room);return snapshot(room,slot);
+    }
+    return {run,roomKey};
+  }
+  if(typeof module==='object'&&module.exports)module.exports={createStore};
+  else root.GameStore={createStore};
+})(typeof globalThis!=='undefined'?globalThis:this);
