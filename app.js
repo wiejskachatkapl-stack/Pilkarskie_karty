@@ -49,8 +49,9 @@ function render(next){
   if(next.dice){el('diceFace').textContent=diceGlyph[next.dice.value-1];el('diceWho').textContent=next.dice.nick+' · '+next.dice.value;}
   message(next.notice||'');
 }
-function openGame(newState){
+function openGame(newState,fromGesture=false){
   el('lobby').classList.add('hidden');el('game').classList.remove('hidden');render(newState);
+  window.GameOrientation?.enter(fromGesture);
 }
 window.addEventListener('storage',async event=>{
   if(!session||!store||event.key!==store.roomKey(session.code))return;
@@ -58,6 +59,7 @@ window.addEventListener('storage',async event=>{
   catch(e){goLobby(e.message);}
 });
 function goLobby(text=''){
+  window.GameOrientation?.leave();
   session=null;state=null;busy=false;remember();
   el('game').classList.add('hidden');el('lobby').classList.remove('hidden');message(text,true);
 }
@@ -67,7 +69,7 @@ async function start(action){
   try{
     const reply=await api(action,{nick:el('nick').value,code:el('code').value});
     session={code:reply.code,token:reply.token};remember();
-    busy=false;openGame(reply.state);
+    busy=false;openGame(reply.state,true);
   }catch(e){message(e.message,true);}
   finally{busy=false;el('create').disabled=false;el('join').disabled=false;}
 }

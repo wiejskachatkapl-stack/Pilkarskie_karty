@@ -113,3 +113,40 @@ dialog table{width:100%;border-collapse:collapse;margin:15px 0}dialog td,dialog 
 @media (orientation:portrait){.game{height: min(100dvh,60vw);margin-top:calc((100dvh - min(100dvh,60vw))/2)}.panel{gap:4px;padding:5px}.actions .red{height:clamp(18px,4vw,36px)}.score{font-size:clamp(20px,5vw,45px)}.ball{font-size:clamp(13px,3vw,24px)}}
 @media (max-height:420px) and (orientation:landscape){.panel{gap:3px;padding:5px 9px}.topline{font-size:clamp(10px,2.8vh,15px)}.score{font-size:8vh}.actions .red{font-size:clamp(10px,3.8vh,15px)}.slot{border-width:1.5px}}
 
+
+/* v1014: faktyczny obrót blokuje Screen Orientation API, jeśli telefon na to
+   pozwala. W przeciwnym razie obrócony widok nadal jest poziomy i pełnoekranowy.
+   Reguły obowiązują tylko w aktywnej grze na telefonie, nie na ekranie logowania. */
+@media (orientation:portrait){
+  body.game-phone .game{
+    position:fixed;top:50%;left:50%;margin:0;
+    width:100vh;height:100vw;
+    width:100dvh;height:100dvw;
+    transform:translate(-50%,-50%) rotate(90deg);
+    transform-origin:center;
+    --play-w:1vh;--play-h:1vw;
+    --play-w:1dvh;--play-h:1dvw;
+  }
+  body.game-phone .panel{gap:clamp(4px,calc(1.2 * var(--play-h)),13px);padding:clamp(7px,calc(2.1 * var(--play-h)),20px) clamp(6px,calc(1.7 * var(--play-w)),25px)}
+  body.game-phone .topline{font-size:clamp(10px,calc(1.7 * var(--play-w)),25px)}
+  body.game-phone .team-nick{font-size:clamp(8px,calc(1.1 * var(--play-w)),17px)}
+  body.game-phone .score{font-size:clamp(25px,calc(8 * var(--play-h)),77px)}
+  body.game-phone .game-notice{font-size:clamp(9px,calc(1.2 * var(--play-w)),16px)}
+  body.game-phone .slot{border-radius:clamp(7px,calc(1.5 * var(--play-w)),19px)}
+  body.game-phone .slot.filled{font-size:clamp(9px,calc(1.2 * var(--play-w)),17px)}
+  body.game-phone .slot.filled b{font-size:clamp(18px,calc(3 * var(--play-w)),48px)}
+  body.game-phone .actions{gap:clamp(3px,calc(.9 * var(--play-h)),9px)}
+  body.game-phone .actions .red{font-size:clamp(9px,calc(2 * var(--play-w)),29px);height:clamp(23px,calc(7 * var(--play-h)),65px)}
+  body.game-phone .ball{font-size:clamp(15px,calc(4.1 * var(--play-h)),44px)}
+  body.game-phone .dice span{font-size:clamp(20px,calc(5 * var(--play-h)),48px)}
+  body.game-phone .dice small{font-size:clamp(8px,calc(1.2 * var(--play-w)),14px)}
+  body.game-phone dialog[open]{position:fixed;inset:auto;top:50%;left:50%;margin:0;width:min(390px,90vh);width:min(390px,90dvh);max-width:none;max-height:90vw;max-height:90dvw;overflow:auto;transform:translate(-50%,-50%) rotate(90deg)}
+}
+@media (orientation:portrait) and (max-width:420px){
+  body.game-phone .panel{gap:3px;padding:5px 9px}
+  body.game-phone .topline{font-size:clamp(10px,calc(2.8 * var(--play-h)),15px)}
+  body.game-phone .score{font-size:calc(8 * var(--play-h))}
+  body.game-phone .actions .red{font-size:clamp(10px,calc(3.8 * var(--play-h)),15px)}
+  body.game-phone .slot{border-width:1.5px}
+  body.game-phone .slot.filled.graphic{border-width:0}
+}
