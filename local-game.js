@@ -7,11 +7,16 @@
     // Tymczasowa pula testowa: każdy typ ma takie samo prawdopodobieństwo.
     const cardTypes = [
       {type:'obrona-1',name:'+1 OBRONA',image:'./assets/cards/obrona-1.webp'},
-      {type:'atak-1',name:'+1 ATAK',image:'./assets/cards/atak-1.webp'},
       {type:'obrona-2',name:'+2 OBRONA',image:'./assets/cards/obrona-2.webp'},
+      {type:'obrona-3',name:'+3 OBRONA',image:'./assets/cards/obrona-3.webp'},
+      {type:'obrona-minus-1',name:'−1 OBRONA',image:'./assets/cards/obrona-minus-1.webp'},
+      {type:'obrona-minus-2',name:'−2 OBRONA',image:'./assets/cards/obrona-minus-2.webp'},
+      {type:'atak-1',name:'+1 ATAK',image:'./assets/cards/atak-1.webp'},
+      {type:'atak-2',name:'+2 ATAK',image:'./assets/cards/atak-2.webp'},
       {type:'spalony',name:'SPALONY',image:'./assets/cards/spalony.webp'},
       {type:'karny',name:'KARNY',image:'./assets/cards/karny.webp'}
     ];
+    const CARD_VERSION=2;
     const CARD_LIMIT=5;
     const roomKey = code => scope + 'room:' + code;
     const randomString = (n, chars) => Array.from({length:n},()=>chars[Math.floor(random()*chars.length)]).join('');
@@ -30,11 +35,11 @@
     function initialHand(){return Array.from({length:CARD_LIMIT},()=>newCard());}
     function newPlayer(nick){return {nick,token:randomString(40,'0123456789abcdef'),hand:initialHand()};}
     function migrateCards(room){
-      // Jednorazowe rozdanie prawdziwych kart zamiast dawnej pustej ręki
-      // lub kart testowych. Kolejne odświeżenia zachowują rozdanie.
-      if(room.cardVersion===1)return false;
+      // Jednorazowe rozdanie po aktualizacji do pełnej puli dziewięciu typów.
+      // Kolejne odświeżenia zachowują rozdanie, pokój i wynik.
+      if(room.cardVersion===CARD_VERSION)return false;
       for(const player of room.players)if(player)player.hand=initialHand();
-      room.cardVersion=1;
+      room.cardVersion=CARD_VERSION;
       return true;
     }
     function locate(session) {
@@ -55,7 +60,7 @@
       if(action==='create'){
         const nick=nickOf(data.nick);let code;
         do{code=randomString(5,alphabet);}while(load(code));
-        const room={code,cardVersion:1,players:[newPlayer(nick),null],score:[0,0],ball:3,dice:null,notice:'Oczekiwanie na drugiego gracza.'};
+        const room={code,cardVersion:CARD_VERSION,players:[newPlayer(nick),null],score:[0,0],ball:3,dice:null,notice:'Oczekiwanie na drugiego gracza.'};
         save(room);return credentials(room,0);
       }
       if(action==='join'){

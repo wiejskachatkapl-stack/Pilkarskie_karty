@@ -44,7 +44,7 @@ function render(next){
   }
   el('draw').disabled=busy||next.hand.length===5;
   el('roll').disabled=busy;
-  el('ball').style.top=({1:84,2:66,3:49.5,4:32,5:15}[next.ball]||49.5)+'%';
+  el('ball').style.top=({1:86.5,2:69,3:49.8,4:30.8,5:13.2}[next.ball]||49.8)+'%';
   el('diceBadge').classList.toggle('hidden',!next.dice);
   if(next.dice){el('diceFace').textContent=diceGlyph[next.dice.value-1];el('diceWho').textContent=next.dice.nick+' · '+next.dice.value;}
   message(next.notice||'');

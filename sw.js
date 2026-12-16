@@ -1,17 +1,19 @@
 'use strict';
 // Use a scope-specific cache name to avoid interfering with other GitHub Pages apps.
-const VERSION='1012';
+const VERSION='1013';
 const SCOPE=self.registration.scope;
 const PREFIX='pgk-pwa:'+SCOPE+':';
 const CACHE=PREFIX+VERSION;
 const FILES=[
-  './','./index.html','./style.css?v=1012','./app.js?v=1012','./local-game.js?v=1012','./pwa.js',
+  './','./index.html','./style.css?v=1013','./app.js?v=1013','./local-game.js?v=1013','./pwa.js',
   './manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png',
   './icons/icon-maskable-512.png','./icons/favicon.png',
   './assets/polska.webp','./assets/brazylia.webp','./assets/boisko.webp',
   './assets/tlo-karty.webp','./assets/tlo-karty-pion.webp',
   './assets/cards/obrona-1.webp','./assets/cards/atak-1.webp','./assets/cards/obrona-2.webp',
-  './assets/cards/spalony.webp','./assets/cards/karny.webp'
+  './assets/cards/spalony.webp','./assets/cards/karny.webp',
+  './assets/cards/obrona-3.webp','./assets/cards/obrona-minus-1.webp',
+  './assets/cards/obrona-minus-2.webp','./assets/cards/atak-2.webp'
 ];
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
