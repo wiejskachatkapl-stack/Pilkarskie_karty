@@ -3,7 +3,7 @@ const el = id => document.getElementById(id);
 let session=null, state=null, busy=false;
 let store=null;
 const random=()=>{try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296;}catch{return Math.random();}};
-const diceGlyph=['⚀','⚁','⚂','⚃','⚄','⚅'];
+const diceView=Dice3D.create(el('diceBadge'),el('diceCube'),el('diceWho'));
 const storageKey='pilkarska-gra-local-session-v1002:'+location.pathname.replace(/index\.html$/,'');
 async function api(action,data={}){
   if(!store)store=GameStore.createStore(localStorage,random,'pgk-local-v1002:'+location.pathname.replace(/index\.html$/,'')+':');
@@ -15,7 +15,7 @@ function message(text,lobby=false){el(lobby?'lobbyStatus':'gameNotice').textCont
 function remember(){
   try{session?sessionStorage.setItem(storageKey,JSON.stringify(session)):sessionStorage.removeItem(storageKey);}catch{}
 }
-function render(next){
+function render(next,animateDice=true){
   state=next;
   el('playerNick').textContent=next.nick;
   el('roomCode').textContent=next.code;
@@ -45,12 +45,16 @@ function render(next){
   el('draw').disabled=busy||next.hand.length===5;
   el('roll').disabled=busy;
   el('ball').style.top=({1:86.5,2:69,3:49.8,4:30.8,5:13.2}[next.ball]||49.8)+'%';
-  el('diceBadge').classList.toggle('hidden',!next.dice);
-  if(next.dice){el('diceFace').textContent=diceGlyph[next.dice.value-1];el('diceWho').textContent=next.dice.nick+' · '+next.dice.value;}
-  message(next.notice||'');
+  const rollNotice=next.dice&&next.notice===next.dice.nick+' wyrzucił '+next.dice.value+'.';
+  diceView.show(next.dice,animateDice,()=>{
+    if(state?.dice&&diceView.matches(state.dice)&&state.notice===next.notice&&rollNotice){
+      message(state.notice);
+    }
+  });
+  message(diceView.rolling()&&rollNotice?next.dice.nick+' rzuca kostką…':next.notice||'');
 }
 function openGame(newState,fromGesture=false){
-  el('lobby').classList.add('hidden');el('game').classList.remove('hidden');render(newState);
+  el('lobby').classList.add('hidden');el('game').classList.remove('hidden');render(newState,false);
   window.GameOrientation?.enter(fromGesture);
 }
 window.addEventListener('storage',async event=>{
@@ -60,6 +64,7 @@ window.addEventListener('storage',async event=>{
 });
 function goLobby(text=''){
   window.GameOrientation?.leave();
+  diceView.reset();
   session=null;state=null;busy=false;remember();
   el('game').classList.add('hidden');el('lobby').classList.remove('hidden');message(text,true);
 }

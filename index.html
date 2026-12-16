@@ -9,10 +9,11 @@
   <link rel="icon" href="./icons/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <title>Piłkarska gra karciana</title>
-  <link rel="stylesheet" href="./style.css?v=1014">
-  <script defer src="./local-game.js?v=1014"></script>
-  <script defer src="./orientation.js?v=1014"></script>
-  <script defer src="./app.js?v=1014"></script>
+  <link rel="stylesheet" href="./style.css?v=1015">
+  <script defer src="./local-game.js?v=1015"></script>
+  <script defer src="./orientation.js?v=1015"></script>
+  <script defer src="./dice.js?v=1015"></script>
+  <script defer src="./app.js?v=1015"></script>
   <script defer src="./pwa.js"></script>
 </head>
 <body>
@@ -70,7 +71,22 @@
       <div class="pitch-inner">
         <img src="./assets/boisko.webp" alt="Pionowe boisko z pięcioma pasami murawy i dwiema bramkami">
         <span class="ball" id="ball" aria-label="Pozycja piłki">⚽</span>
-        <div id="diceBadge" class="dice hidden" aria-live="polite"><span id="diceFace"></span><small id="diceWho"></small></div>
+        <div id="diceBadge" class="dice hidden">
+          <div class="dice-stage" aria-hidden="true">
+            <div class="dice-shadow"></div>
+            <div class="dice-tilt">
+              <div id="diceCube" class="dice-cube">
+                <div class="dice-face dice-face-1"><i class="dice-pip pip-5"></i></div>
+                <div class="dice-face dice-face-2"><i class="dice-pip pip-1"></i><i class="dice-pip pip-9"></i></div>
+                <div class="dice-face dice-face-3"><i class="dice-pip pip-1"></i><i class="dice-pip pip-5"></i><i class="dice-pip pip-9"></i></div>
+                <div class="dice-face dice-face-4"><i class="dice-pip pip-1"></i><i class="dice-pip pip-3"></i><i class="dice-pip pip-7"></i><i class="dice-pip pip-9"></i></div>
+                <div class="dice-face dice-face-5"><i class="dice-pip pip-1"></i><i class="dice-pip pip-3"></i><i class="dice-pip pip-5"></i><i class="dice-pip pip-7"></i><i class="dice-pip pip-9"></i></div>
+                <div class="dice-face dice-face-6"><i class="dice-pip pip-1"></i><i class="dice-pip pip-3"></i><i class="dice-pip pip-4"></i><i class="dice-pip pip-6"></i><i class="dice-pip pip-7"></i><i class="dice-pip pip-9"></i></div>
+              </div>
+            </div>
+          </div>
+          <small id="diceWho" class="dice-result" aria-live="polite"></small>
+        </div>
       </div>
     </section>
   </main>

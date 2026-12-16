@@ -80,7 +80,7 @@
         player.hand.push(newCard());
         room.notice=player.nick+' dobrał kartę.';
       }else if(action==='roll'){
-        room.dice={value:1+Math.floor(random()*6),nick:player.nick};
+        room.dice={value:1+Math.floor(random()*6),nick:player.nick,seq:(Number(room.dice?.seq)||0)+1};
         room.notice=player.nick+' wyrzucił '+room.dice.value+'.';
       }else if(action==='leave'){
         room.players[slot]=null;room.notice=player.nick+' opuścił pokój.';
