@@ -1,15 +1,15 @@
 'use strict';
 // Use a scope-specific cache name to avoid interfering with other GitHub Pages apps.
-importScripts('./countries.js?v=1023','./match-cards.js?v=1023');
-const VERSION='1023';
+importScripts('./countries.js?v=1025','./match-cards.js?v=1025');
+const VERSION='1025';
 const SCOPE=self.registration.scope;
 const PREFIX='pgk-pwa:'+SCOPE+':';
 const CACHE=PREFIX+VERSION;
 const FILES=[
-  './','./index.html','./countries.js?v=1023','./match-cards.js?v=1023','./card-palette.js?v=1023','./style.css?v=1023','./app.js?v=1023','./orientation.js?v=1023','./dice.js?v=1023','./local-game.js?v=1023','./pwa.js',
+  './','./index.html','./countries.js?v=1025','./match-cards.js?v=1025','./card-palette.js?v=1025','./style.css?v=1025','./app.js?v=1025','./orientation.js?v=1025','./dice.js?v=1025','./local-game.js?v=1025','./pwa.js',
   './manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png',
   './icons/icon-maskable-512.png','./icons/favicon.png',
-  './assets/boisko.webp','./assets/menu-rozgrywek.webp','./assets/stadion-start.webp',
+  './assets/boisko-podklad.webp?v=1025','./assets/menu-rozgrywek.webp','./assets/stadion-start.webp',
   './assets/tlo-karty.webp','./assets/tlo-karty-pion.webp'
 ];
 self.addEventListener('install',event=>{
@@ -22,10 +22,11 @@ self.addEventListener('install',event=>{
     for(let i=0;i<matchImages.length;i+=6){
       await Promise.allSettled(matchImages.slice(i,i+6).map(file=>cache.add(new Request(new URL(file,SCOPE),{cache:'reload'}))));
     }
-    // Pełna kolekcja dostępna bez Internetu po zakończeniu aktualizacji.
+    // Pobieramy kolekcję reprezentacji do pracy offline. Brak pojedynczej
+    // grafiki nie może blokować aktualizacji całej aplikacji.
     const cards=CountryCatalog.list.map(country=>country.image);
     for(let i=0;i<cards.length;i+=20){
-      await cache.addAll(cards.slice(i,i+20).map(file=>new Request(new URL(file,SCOPE),{cache:'reload'})));
+      await Promise.allSettled(cards.slice(i,i+20).map(file=>cache.add(new Request(new URL(file,SCOPE),{cache:'reload'}))));
     }
     await self.skipWaiting();
   })());

@@ -365,3 +365,35 @@ dialog table{width:100%;border-collapse:collapse;margin:15px 0}dialog td,dialog 
   #game{--play-h:min(1dvh,.60vw)}
   body.game-phone #game{--play-w:1dvh;--play-h:1dvw}
 }
+
+/* v1025 — równe proporcje boiska i geometrycznie okrągłe koło środkowe.
+   Podkład ma 1024 × 1536 px; obrys koła jest niezależny od rastra. */
+#game .pitch-inner{
+  width:min(100%,calc(66.6667 * var(--play-h)));
+  height:auto;
+  max-height:100%;
+  aspect-ratio:2/3;
+  position:relative;
+  flex:none;
+}
+#game .pitch-inner>img{
+  position:absolute;inset:0;
+  width:100%;height:100%;
+  object-fit:contain;
+}
+#game .pitch-center-circle{
+  position:absolute;
+  display:block;
+  left:50%;top:49.8%;
+  width:30.5%;
+  height:auto;
+  aspect-ratio:1/1;
+  box-sizing:border-box;
+  transform:translate(-50%,-50%);
+  border:solid #f9fff6;
+  border-width:max(1px,calc(.44 * var(--play-h)));
+  border-width:max(1px,.67cqw);
+  border-radius:50%;
+  pointer-events:none;
+}
+#game .ball{z-index:1}
