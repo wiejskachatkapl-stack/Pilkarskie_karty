@@ -275,3 +275,8 @@ dialog table{width:100%;border-collapse:collapse;margin:15px 0}dialog td,dialog 
 .setup-opponent button{border:1px solid #a2b9cb;border-radius:7px;background:linear-gradient(180deg,#2c4b65,#102032);color:#eaf1f7;font-size:inherit;font-weight:800;padding:clamp(4px,.8cqh,8px) 12px;line-height:1.04}
 .setup-opponent button[aria-pressed=true]{border-color:#adff7f;background:linear-gradient(#387c27,#123619);box-shadow:0 0 7px #65ff5066}
 .setup-opponent button:focus-visible{outline:2px solid #aaff70;outline-offset:2px}
+
+/* v1020 — motyw kolorystyczny kart według fotografii. */
+.hand-card-art.palette-loading{opacity:0}
+.hand-card-art.palette-fallback-red{filter:hue-rotate(254deg) drop-shadow(0 2px 3px #0008)}
+.hand-card-art.palette-fallback-offside{filter:hue-rotate(183deg) drop-shadow(0 2px 3px #0008)}

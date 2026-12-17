@@ -9,13 +9,14 @@
   <link rel="icon" href="./icons/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <title>Piłkarska gra karciana</title>
-  <link rel="stylesheet" href="./style.css?v=1019">
-  <script defer src="./countries.js?v=1019"></script>
-  <script defer src="./match-cards.js?v=1019"></script>
-  <script defer src="./local-game.js?v=1019"></script>
-  <script defer src="./orientation.js?v=1019"></script>
-  <script defer src="./dice.js?v=1019"></script>
-  <script defer src="./app.js?v=1019"></script>
+  <link rel="stylesheet" href="./style.css?v=1020">
+  <script defer src="./countries.js?v=1020"></script>
+  <script defer src="./match-cards.js?v=1020"></script>
+  <script defer src="./card-palette.js?v=1020"></script>
+  <script defer src="./local-game.js?v=1020"></script>
+  <script defer src="./orientation.js?v=1020"></script>
+  <script defer src="./dice.js?v=1020"></script>
+  <script defer src="./app.js?v=1020"></script>
   <script defer src="./pwa.js"></script>
 </head>
 <body>
@@ -46,7 +47,7 @@
           <button id="join" type="button" class="start-button start-secondary">DOŁĄCZ DO POKOJU <span aria-hidden="true">→</span></button>
         </form>
         <button id="installApp" type="button" class="install-app" hidden>ZAINSTALUJ APLIKACJĘ <span aria-hidden="true">↓</span></button>
-        <p class="local-info">Tryb testowy — z komputerem lub z graczem w drugiej karcie. · v1019</p>
+        <p class="local-info">Tryb testowy — z komputerem lub z graczem w drugiej karcie. · v1020</p>
         <p id="lobbyStatus" class="message" aria-live="polite"></p>
       </div>
     </section>
@@ -54,7 +55,7 @@
 
   <main id="modeScreen" class="pre-match mode-screen hidden" aria-label="Wybór rozgrywki">
     <header class="setup-bar">
-      <span>Gracz: <strong id="modeNick"></strong> <small class="version-mark">v1019</small></span>
+      <span>Gracz: <strong id="modeNick"></strong> <small class="version-mark">v1020</small></span>
       <button type="button" class="setup-room" id="modeRoom">Pokój: <strong id="modeCode"></strong> · Kopiuj</button>
       <button type="button" class="setup-exit" id="modeExit">WYJŚCIE</button>
     </header>
@@ -76,7 +77,7 @@
 
   <main id="setupCountry" class="pre-match country-screen hidden" aria-labelledby="setupTitle">
     <header class="setup-bar">
-      <span>Gracz: <strong id="setupNick"></strong> <small class="version-mark">v1019</small></span>
+      <span>Gracz: <strong id="setupNick"></strong> <small class="version-mark">v1020</small></span>
       <button type="button" class="setup-room" id="setupRoom">Pokój: <strong id="setupCode"></strong> · Kopiuj</button>
       <button type="button" class="setup-exit" id="setupExit">WYJŚCIE</button>
     </header>

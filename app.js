@@ -73,7 +73,9 @@ function render(next,animateDice=true){
       slot.classList.add('filled');
       if(card.image){
         slot.classList.add('graphic');
-        const image=document.createElement('img');image.className='hand-card-art';image.src=card.image;image.alt=card.name;
+        const image=document.createElement('img');image.className='hand-card-art';image.alt=card.name;
+        if(window.CardPalette)window.CardPalette.setImage(image,card);
+        else image.src=card.image;
         image.draggable=false;
         slot.append(image);
       }else{
