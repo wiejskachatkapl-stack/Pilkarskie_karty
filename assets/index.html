@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071015">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <title>Piłkarska gra karciana</title>
+  <link rel="stylesheet" href="./style.css?v=1021">
+  <script defer src="./countries.js?v=1021"></script>
+  <script defer src="./match-cards.js?v=1021"></script>
+  <script defer src="./card-palette.js?v=1021"></script>
+  <script defer src="./local-game.js?v=1021"></script>
+  <script defer src="./orientation.js?v=1021"></script>
+  <script defer src="./dice.js?v=1021"></script>
+  <script defer src="./app.js?v=1021"></script>
+  <script defer src="./pwa.js"></script>
+</head>
+<body>
+  <div class="splash" id="splash" aria-hidden="true">
+    <div class="splash-center">
+      <img src="./icons/icon-192.png" alt="" width="192" height="192" fetchpriority="high">
+      <div class="splash-title">PIŁKARSKA<br>GRA KARCIANA</div>
+    </div>
+  </div>
+  <main id="lobby" class="lobby">
+    <section class="start-hero" aria-label="Piłkarska gra karciana">
+      <h1 class="visually-hidden">Piłkarska gra karciana</h1>
+      <picture class="start-picture">
+        <source media="(max-width: 700px) and (orientation: portrait)" srcset="./assets/tlo-karty-pion.webp">
+        <img class="start-scene" src="./assets/tlo-karty.webp" alt="Piłkarska gra karciana: sześć ożywionych kart rozgrywa mecz na stadionie">
+      </picture>
+    </section>
+    <section class="start-panel">
+      <div class="start-content">
+        <h2>Rozpocznij grę</h2>
+        <form id="roomForm">
+          <label for="nick">Nick gracza</label>
+          <input id="nick" maxlength="24" autocomplete="nickname" placeholder="Wpisz swój nick" required>
+          <button id="create" type="submit" class="start-button start-primary">UTWÓRZ POKÓJ <span aria-hidden="true">+</span></button>
+          <div class="separator" aria-hidden="true"><span>lub</span></div>
+          <label for="code">Kod pokoju</label>
+          <input id="code" maxlength="5" autocomplete="off" placeholder="Wpisz kod pokoju" autocapitalize="characters">
+          <button id="join" type="button" class="start-button start-secondary">DOŁĄCZ DO POKOJU <span aria-hidden="true">→</span></button>
+        </form>
+        <button id="installApp" type="button" class="install-app" hidden>ZAINSTALUJ APLIKACJĘ <span aria-hidden="true">↓</span></button>
+        <p class="local-info">Tryb testowy — z komputerem lub z graczem w drugiej karcie. · v1021</p>
+        <p id="lobbyStatus" class="message" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <main id="modeScreen" class="pre-match mode-screen hidden" aria-label="Wybór rozgrywki">
+    <header class="setup-bar">
+      <span>Gracz: <strong id="modeNick"></strong> <small class="version-mark">v1021</small></span>
+      <button type="button" class="setup-room" id="modeRoom">Pokój: <strong id="modeCode"></strong> · Kopiuj</button>
+      <button type="button" class="setup-exit" id="modeExit">WYJŚCIE</button>
+    </header>
+    <div class="mode-art-area">
+      <div class="mode-art">
+        <img src="./assets/menu-rozgrywek.webp" alt="" draggable="false">
+        <h1 class="visually-hidden">Piłkarska gra karciana — wybierz rozgrywkę</h1>
+        <button type="button" class="mode-hit mode-single" id="modeSingle" aria-label="Mecz pojedynczy"><span class="visually-hidden">Mecz pojedynczy</span></button>
+        <button type="button" class="mode-hit mode-nations" id="modeNations" aria-label="Liga Narodów"><span class="visually-hidden">Liga Narodów</span></button>
+        <button type="button" class="mode-hit mode-world" id="modeWorld" aria-label="Mundial"><span class="visually-hidden">Mundial</span></button>
+        <section class="mode-info hidden" id="modeInfo" aria-live="polite">
+          <h2 id="modeInfoTitle"></h2>
+          <p>Ten tryb rozgrywek jest w przygotowaniu.</p>
+          <button type="button" class="metal-button" id="modeInfoClose">WRÓĆ</button>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <main id="setupCountry" class="pre-match country-screen hidden" aria-labelledby="setupTitle">
+    <header class="setup-bar">
+      <span>Gracz: <strong id="setupNick"></strong> <small class="version-mark">v1021</small></span>
+      <button type="button" class="setup-room" id="setupRoom">Pokój: <strong id="setupCode"></strong> · Kopiuj</button>
+      <button type="button" class="setup-exit" id="setupExit">WYJŚCIE</button>
+    </header>
+    <h1 id="setupTitle" class="setup-title">WYBIERZ SWOJĄ REPREZENTACJĘ</h1>
+    <div class="setup-continent-tabs" id="setupContinentTabs" aria-label="Kontynenty"></div>
+    <div id="setupOpponent" class="setup-opponent hidden" aria-label="Rodzaj przeciwnika">
+      <span>Przeciwnik:</span>
+      <button type="button" id="opponentComputer" aria-pressed="true">KOMPUTER (TEST)</button>
+      <button type="button" id="opponentHuman" aria-pressed="false">DRUGI GRACZ</button>
+    </div>
+    <div id="setupChooseArea" class="setup-choose-area">
+      <div class="setup-tools">
+        <label class="visually-hidden" for="setupSearch">Szukaj państwa</label>
+        <input id="setupSearch" type="search" placeholder="Szukaj państwa…" autocomplete="off">
+        <span id="setupPageInfo" aria-live="polite"></span>
+      </div>
+      <div class="setup-cards-row">
+        <button type="button" class="setup-arrow" id="setupPrev" aria-label="Poprzednie reprezentacje">‹</button>
+        <div class="setup-cards" id="setupCards" aria-label="Karty reprezentacji"></div>
+        <button type="button" class="setup-arrow" id="setupNext" aria-label="Następne reprezentacje">›</button>
+      </div>
+    </div>
+    <section class="setup-waiting hidden" id="setupWaiting" aria-live="polite">
+      <img id="waitingImage" alt="">
+      <div><h2 id="waitingCountry"></h2><p id="waitingOpponent">Oczekiwanie na drugiego gracza…</p><p id="waitingDetail"></p></div>
+    </section>
+    <p class="setup-status" id="setupStatus" aria-live="polite">Wybierz kartę swojej reprezentacji.</p>
+    <footer class="setup-actions">
+      <button type="button" class="metal-button" id="setupBack">WRÓĆ</button>
+      <button type="button" class="metal-button metal-green" id="setupConfirm" disabled>ZATWIERDŹ</button>
+      <button type="button" class="metal-button metal-green hidden" id="setupAddComputer">GRAJ Z KOMPUTEREM</button>
+    </footer>
+  </main>
+
+  <main id="game" class="game hidden">
+    <section class="panel">
+      <header class="topline"><span>Gracz: <strong id="playerNick"></strong></span><button class="room-label" id="copyRoom" title="Kopiuj kod pokoju">Pokój: <strong id="roomCode"></strong></button></header>
+      <div class="teams">
+        <div class="team">
+          <button type="button" class="team-card" id="teamButton0" disabled><img id="teamImage0" src="./assets/countries/europa/polska.webp" alt="Polska"></button>
+          <div class="team-caption"><span id="nick0" class="team-nick"></span><button type="button" class="team-change hidden" id="teamChange0">Zmień</button></div>
+        </div>
+        <div class="team">
+          <button type="button" class="team-card" id="teamButton1" disabled><img id="teamImage1" src="./assets/countries/ameryka-poludniowa/brazylia.webp" alt="Brazylia"></button>
+          <div class="team-caption"><span id="nick1" class="team-nick"></span><button type="button" class="team-change hidden" id="teamChange1">Zmień</button></div>
+        </div>
+      </div>
+      <div class="score" aria-label="Wynik"><span id="score0">0</span><span class="colon">:</span><span id="score1">0</span></div>
+      <p id="gameNotice" class="game-notice" aria-live="polite"></p>
+      <div class="hand" id="hand" aria-label="Twoje pięć miejsc na karty"></div>
+      <div class="actions">
+        <button id="draw" class="red">DOBIERZ KARTĘ</button>
+        <button id="roll" class="red">RZUĆ KOSTKĄ</button>
+        <button id="exit" class="red">WYJŚCIE</button>
+        <button id="table" class="red">TABELA LIGI</button>
+      </div>
+    </section>
+    <section class="pitch" aria-label="Boisko z pięcioma strefami">
+      <div class="pitch-inner">
+        <img src="./assets/boisko.webp" alt="Pionowe boisko z pięcioma pasami murawy i dwiema bramkami">
+        <span class="ball" id="ball" aria-label="Pozycja piłki">⚽</span>
+        <div id="diceBadge" class="dice hidden">
+          <div class="dice-stage" aria-hidden="true">
+            <div class="dice-shadow"></div>
+            <div class="dice-tilt">
+              <div id="diceCube" class="dice-cube">
+                <div class="dice-face dice-face-1"><i class="dice-pip pip-5"></i></div>
+                <div class="dice-face dice-face-2"><i class="dice-pip pip-1"></i><i class="dice-pip pip-9"></i></div>
+                <div class="dice-face dice-face-3"><i class="dice-pip pip-1"></i><i class="dice-pip pip-5"></i><i class="dice-pip pip-9"></i></div>
+                <div class="dice-face dice-face-4"><i class="dice-pip pip-1"></i><i class="dice-pip pip-3"></i><i class="dice-pip pip-7"></i><i class="dice-pip pip-9"></i></div>
+                <div class="dice-face dice-face-5"><i class="dice-pip pip-1"></i><i class="dice-pip pip-3"></i><i class="dice-pip pip-5"></i><i class="dice-pip pip-7"></i><i class="dice-pip pip-9"></i></div>
+                <div class="dice-face dice-face-6"><i class="dice-pip pip-1"></i><i class="dice-pip pip-3"></i><i class="dice-pip pip-4"></i><i class="dice-pip pip-6"></i><i class="dice-pip pip-7"></i><i class="dice-pip pip-9"></i></div>
+              </div>
+            </div>
+          </div>
+          <small id="diceWho" class="dice-result" aria-live="polite"></small>
+        </div>
+      </div>
+    </section>
+  </main>
+  <dialog id="league"><h2>Tabela ligi</h2><p>To wersja testowa. Zasady ligi i zapis wyników dodamy po ustaleniu mechaniki gry.</p><table><thead><tr><th>Państwo</th><th>M</th><th>Pkt</th></tr></thead><tbody><tr><td id="leagueTeam0">Polska</td><td>—</td><td>—</td></tr><tr><td id="leagueTeam1">Brazylia</td><td>—</td><td>—</td></tr></tbody></table><button id="closeLeague" class="red">ZAMKNIJ</button></dialog>
+  <dialog id="countryPicker" aria-labelledby="countryTitle">
+    <div class="country-header">
+      <h2 id="countryTitle">Wybierz reprezentację</h2>
+      <button type="button" id="closeCountryPicker" class="country-close" aria-label="Zamknij wybór reprezentacji">✕</button>
+    </div>
+    <div class="country-filters">
+      <label class="visually-hidden" for="countrySearch">Wyszukaj reprezentację</label>
+      <input type="search" id="countrySearch" placeholder="Szukaj państwa…" autocomplete="off">
+      <label class="visually-hidden" for="countryContinent">Kontynent</label>
+      <select id="countryContinent"><option value="">Wszystkie kontynenty</option></select>
+    </div>
+    <p id="countryCount" class="country-count" aria-live="polite"></p>
+    <div id="countryGrid" class="country-grid" aria-label="Dostępne reprezentacje"></div>
+  </dialog>
+</body>
+</html>

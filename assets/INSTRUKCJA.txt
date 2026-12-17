@@ -1,0 +1,125 @@
+PIŁKARSKA GRA KARCIANA — v1021 GITHUB
+Wersja statyczna do testów bez serwera i bez Firebase.
+
+1. Wypakuj ZIP. Wszystkie pliki oraz folder assets umieść w głównym
+   katalogu repozytorium GitHub (lub katalogu /docs, jeśli tak skonfigurowano Pages).
+2. W ustawieniach repozytorium w zakładce Pages wybierz źródło publikacji
+   z gałęzi (np. main) i właściwy katalog, a następnie zapisz.
+3. Po opublikowaniu otwórz adres GitHub Pages.
+
+AKTUALIZACJA v1021 — PRZYWRÓCENIE GRAFIK OBRONY
+- Wypakuj paczkę do katalogu aktualnej gry v1020 i nadpisz pliki.
+- Paczka ponownie zawiera oryginalne grafiki +1, +2 i +3 OBRONA.
+  Zachowaj dokładną strukturę assets/cards na GitHub Pages.
+- Odwołania do tych grafik są odświeżane również w rozdanych już kartach.
+  Jeśli obraz się nie wczyta, widoczna pozostanie nazwa karty.
+- Po publikacji zamknij wszystkie karty/PWA i ponownie uruchom grę online.
+  Wersja przy logowaniu i menu: v1021.
+- Nie zmieniono kolorystyki, wartości kart ani zasad gry.
+
+AKTUALIZACJA v1020 — KOLORY KART MECZOWYCH
+- Wypakuj ZIP do katalogu aktualnej gry v1019 i nadpisz pliki.
+- 22 rodzaje kart oznaczono kolorem zgodnym ze zdjęciem:
+  CZERWONE (10): Akcja sam na sam, Kontratak, Podanie, Kontra,
+  Rykoszet, Rykoszet od sędziego, Zwód, Błąd bramkarza, Drybling,
+  Dwójkowa akcja.
+  NIEBIESKIE (12): Podwojone krycie, Spalony, Wybicie na rzut rożny,
+  Przejęcie piłki, Faul – symulant, Piłka staje w kałuży, Faul – rzut wolny,
+  Niecelne podanie, Przeciwnik potyka się na piłce, Parada bramkarza,
+  Wślizg obrońcy, Słupek.
+- Zmiana barw jest realizowana w grze na podstawie oryginalnych grafik WebP.
+  Nie zmieniono ilustracji, napisów, efektów, wartości, kanału alfa,
+  liczby kart, losowania ani 8 pozostałych rodzajów niewidocznych na zdjęciu.
+- Kolory stosowane są także do kart już rozdanych przed aktualizacją.
+  Dane rozgrywki i tryb testowy z komputerem pozostają bez zmian.
+- Po podmianie zamknij wszystkie karty/PWA i ponownie uruchom grę online.
+  Wersja widoczna przy logowaniu i menu: v1020.
+
+AKTUALIZACJA v1019 — TRYB TESTOWY Z KOMPUTEREM
+- Wypakuj ZIP do katalogu aktualnej gry v1018, nadpisując pliki.
+- Utwórz pokój, wybierz MECZ POJEDYNCZY, a następnie własną reprezentację.
+  Domyślnie zaznaczony jest KOMPUTER (TEST).
+- Po kliknięciu ZATWIERDŹ komputer automatycznie dołącza jako drugi gracz,
+  losuje jedną z pozostałych reprezentacji, otrzymuje 5 własnych kart
+  i rozpoczyna mecz bez oczekiwania na drugiego człowieka.
+- Kliknięcie RZUĆ KOSTKĄ wykonuje rzut gracza, a po chwili komputer
+  automatycznie wykonuje jeden własny rzut. Wyświetlane są oba wyniki.
+  Jest to test kostki, jeszcze bez rozstrzygania akcji, zagrywania kart
+  i przesuwania piłki przez komputer.
+- Jeżeli wybierzesz DRUGI GRACZ, zachowana zostanie poprzednia rozgrywka
+  w dwóch kartach tej samej przeglądarki. Jeśli drugi człowiek dołączy
+  przed zatwierdzeniem kraju, komputer nie zastąpi go.
+- W ekranie oczekiwania na drugiego gracza można kliknąć GRAJ Z KOMPUTEREM.
+- Po aktualizacji zamknij wszystkie karty/PWA i ponownie uruchom grę online.
+  Wersja na ekranie logowania i menu: v1019.
+- Grafiki, talia, boisko i menu rozgrywek pozostały bez zmian.
+
+AKTUALIZACJA v1018 — 17.12.2026
+- Wypakuj zawartość ZIP bezpośrednio do katalogu aktualnej gry v1017
+  i nadpisz pliki, zachowując istniejące foldery assets/countries i assets/cards.
+  Następnie opublikuj zmiany na GitHub Pages.
+- Po utworzeniu pokoju lub dołączeniu pojawi się nowy graficzny ekran:
+  MECZ POJEDYNCZY / LIGA NARODÓW / MUNDIAL.
+- Mecz pojedynczy otwiera wybór własnej reprezentacji. Wybierz kontynent,
+  przewijaj kolejne strony strzałkami albo wyszukaj państwo z całej kolekcji.
+  Zaznacz kartę i kliknij ZATWIERDŹ. Każdy gracz wybiera tylko swój kraj.
+- Gdy obaj gracze zatwierdzą wybór, gra automatycznie otworzy boisko.
+  Pierwszy gracz może skopiować kod pokoju i zaczekać na drugiego.
+- Na obecnym etapie Liga Narodów i Mundial pokazują informację o przygotowaniu
+  rozgrywek; ich regulaminy i mechanika nie zostały jeszcze wdrożone.
+- Zachowano wszystkie 231 kart reprezentacji i 30 kart meczowych,
+  bez zmiany ich grafik, wartości i zasad losowania.
+- W starych aktywnych pokojach można ponownie zatwierdzić reprezentacje;
+  rozdane karty, talia, kostka, piłka i wynik pozostają zachowane.
+- Na telefonie menu i wybór kraju mają układ poziomy. Jeżeli przeglądarka
+  nie umożliwia blokady orientacji, używany jest dotychczasowy obrót CSS.
+- Nadal tryb lokalny w dwóch kartach jednej przeglądarki. Synchronizacja
+  osobnych urządzeń będzie wymagała wspólnego serwera lub Firebase.
+- Po publikacji zamknij wszystkie stare karty/PWA i ponownie otwórz grę
+  online, aby aktywować v1018. Widoczna wersja na ekranie logowania to v1018.
+
+AKTUALIZACJA v1017:
+- Wypakuj paczkę do aktualnej gry v1016 i nadpisz pliki.
+  Zachowaj strukturę assets/cards. Po publikacji zamknij wszystkie stare karty
+  przeglądarki z grą i otwórz nową wersję ponownie na obu stanowiskach testowych.
+- Dołączono 21 nowych kart meczowych z przesłanego ZIP. Wraz z 9 wcześniejszymi
+  talia testowa zawiera 30 różnych rodzajów kart, po jednym egzemplarzu.
+- Każdy pokój ma oddzielną, losowo tasowaną talię. Obaj gracze otrzymują po 5
+  różnych kart bez zwracania. Ręka drugiego gracza nie jest wyświetlana.
+- Kolejne dobieranie zapełnia wolne miejsce w ręce (maksymalnie 5 kart).
+  Po wyczerpaniu talii tasowane są karty, których gracz ani przeciwnik
+  nie trzyma. Nie wprowadzano jeszcze zasad zagrywania i efektów kart.
+- W starszym aktywnym pokoju karty zostaną rozdane raz na nowo po aktualizacji;
+  wynik, reprezentacje, pokój i piłka pozostaną bez zmian. Odświeżanie później
+  nie zmienia ręki ani kolejności talii.
+- Aplikacja PWA pobiera wszystkie grafiki po aktualizacji online. Wciąż jest
+  to test lokalny: wspólne pokoje pomiędzy osobnymi urządzeniami wymagają
+  w przyszłości wspólnego serwera lub Firebase.
+
+WCZEŚNIEJSZA AKTUALIZACJA v1016:
+- Wypakuj paczkę aktualizacyjną do katalogu aktualnej gry i nadpisz pliki.
+  Na GitHubie zachowaj strukturę folderów, w szczególności assets/countries.
+- Otwórz ponownie grę w przeglądarce lub aplikacji PWA po opublikowaniu.
+  Przy pierwszej aktualizacji pozostaw połączenie z Internetem, aby zapisać
+  w pamięci podręcznej wszystkie 231 grafik (około 13 MB).
+- Po utworzeniu pokoju lub dołączeniu kliknij swoją kartę państwa albo
+  przycisk „Zmień”. Wybierz państwo z listy, wyszukaj po nazwie lub kontynencie.
+- Domyślne reprezentacje to Polska i Brazylia. Wybór w pokoju może zmienić
+  każdy gracz wyłącznie dla siebie. Karty A/O/P pozostają puste.
+- Dotychczasowy stan pokoju, rozdane karty, kostka, boisko i logowanie
+  zachowują dotychczasowe działanie. Pokoje nadal są lokalne.
+
+TEST GRY:
+- Utwórz pokój jako pierwszy gracz.
+- Na tym samym komputerze, w tej samej przeglądarce i zwykłym profilu,
+  otwórz nową kartę (Ctrl+T) i wpisz TEN SAM adres GitHub Pages.
+- Wpisz inny nick i kod pokoju, a potem dołącz.
+- Stan pokoju i kostka są synchronizowane między kartami przeglądarki.
+  Każdy gracz otrzymuje własne pięć kart z jednej tasowanej talii pokoju.
+- Osobne urządzenia, okno prywatne lub inne profile nie dzielą danych.
+  Gra po Internecie i wspólne pokoje zostaną dodane przez Firebase.
+- Dane testowe są zapisywane lokalnie w przeglądarce; nie są kontem online.
+- Wynik 0:0 i piłka na środku są tymczasowe, do ustalenia zasad gry.
+  Nie ma jeszcze automatycznych tur, punktacji A/O/P ani działającej ligi.
+
+Node.js i plik START_SERWERA.bat nie są tutaj potrzebne.
