@@ -397,3 +397,10 @@ dialog table{width:100%;border-collapse:collapse;margin:15px 0}dialog td,dialog 
   pointer-events:none;
 }
 #game .ball{z-index:1}
+
+/* v1028 — pełny ekran */
+.fullscreen-toggle{flex:0 0 auto;display:grid;place-items:center;width:clamp(28px,4vh,42px);height:clamp(26px,4vh,40px);padding:0;border:1px solid #a6bcb2;border-radius:6px;color:#fff;background:linear-gradient(#364c43,#14251e);font-size:clamp(18px,3vh,28px);line-height:1;cursor:pointer}
+.fullscreen-toggle[aria-pressed="true"]{border-color:#a9ef80;background:#24522d}
+.start-content>.fullscreen-toggle{position:fixed;top:8px;right:8px}
+#game .fullscreen-toggle{width:clamp(24px,calc(5 * var(--play-h)),42px);height:clamp(22px,calc(4.5 * var(--play-h)),40px);font-size:clamp(15px,calc(3.5 * var(--play-h)),28px)}
+html:fullscreen,html:-webkit-full-screen{width:100%;height:100%;background:#071015}

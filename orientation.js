@@ -12,6 +12,7 @@
       (n.maxTouchPoints>0&&root.matchMedia('(pointer: coarse)').matches&&
         Math.min(root.screen.width,root.screen.height)<=820);
   };
+  let manualOff=false;
   let active=false,epoch=0,locked=false,pending=false,ownsFullscreen=false,requestedFullscreen=false;
   const doc=root.document;
   function unlock(){
@@ -31,7 +32,7 @@
       // Przeglądarki wymagające pełnego ekranu: żądanie z aktywnego gestu.
       // W zainstalowanej PWA najpierw próbujemy bez zmiany trybu wyświetlania.
       if(!standalone()&&!doc.fullscreenElement){
-        if(!fromGesture||requestedFullscreen||typeof doc.documentElement.requestFullscreen!=='function'||root.navigator.userActivation?.isActive===false)return;
+        if(manualOff||!fromGesture||requestedFullscreen||typeof doc.documentElement.requestFullscreen!=='function'||root.navigator.userActivation?.isActive===false)return;
         requestedFullscreen=true;
         try{
           await doc.documentElement.requestFullscreen({navigationUI:'hide'});
@@ -54,7 +55,7 @@
   }
   function enter(fromGesture=false){
     if(!phone())return;
-    if(!active){active=true;epoch++;requestedFullscreen=false;}
+    if(!active){active=true;epoch++;requestedFullscreen=false;manualOff=false;}
     doc.body.classList.add('game-phone');
     void ensure(fromGesture);
   }
@@ -68,7 +69,7 @@
   // Click na przycisku gry zapewnia aktywację także przy dotyku (pointerdown
   // ekranu dotykowego sam nie zawsze jest aktywacją). Nie wymuszamy obrotu przy wyjściu.
   doc.addEventListener('click',event=>{
-    if(active&&!locked&&event.target.closest?.('#game,#modeScreen,#setupCountry')&&!event.target.closest?.('#exit,#modeExit,#setupExit'))void ensure(true);
+    if(active&&!locked&&event.target.closest?.('#game')&&!event.target.closest?.('#exit,.fullscreen-toggle'))void ensure(true);
   },true);
   doc.addEventListener('fullscreenchange',()=>{
     if(!doc.fullscreenElement){
@@ -88,5 +89,35 @@
       void ensure(false);
     }
   });
+  const full=()=>Boolean(doc.fullscreenElement||doc.webkitFullscreenElement);
+  function updateButtons(){
+    for(const button of doc.querySelectorAll('.fullscreen-toggle')){
+      const on=full();
+      button.textContent=on?'↙':'⛶';
+      button.setAttribute('aria-pressed',String(on));
+      button.setAttribute('aria-label',on?'Wyłącz pełny ekran':'Włącz pełny ekran');
+      button.title=button.getAttribute('aria-label');
+    }
+  }
+  async function toggle(){
+    try{
+      if(full()){
+        manualOff=true;requestedFullscreen=true;
+        const exit=doc.exitFullscreen||doc.webkitExitFullscreen;
+        await exit.call(doc);
+      }else{
+        const request=doc.documentElement.requestFullscreen||doc.documentElement.webkitRequestFullscreen;
+        if(!request)throw new Error('unsupported');
+        manualOff=false;
+        await request.call(doc.documentElement);
+        if(active){locked=false;void ensure(false);}
+      }
+    }catch{root.alert('Pełny ekran jest niedostępny w tej przeglądarce. Na telefonie możesz zainstalować Mundial jako aplikację. Na komputerze spróbuj F11.');}
+    updateButtons();
+  }
+  for(const button of doc.querySelectorAll('.fullscreen-toggle'))button.addEventListener('click',()=>void toggle());
+  doc.addEventListener('fullscreenchange',updateButtons);
+  doc.addEventListener('webkitfullscreenchange',updateButtons);
+  updateButtons();
   root.GameOrientation={enter,leave};
 })(window);
