@@ -332,18 +332,16 @@ dialog table{width:100%;border-collapse:collapse;margin:15px 0}dialog td,dialog 
 .deck-stack::before,.deck-stack::after,.deck-back{
   position:absolute;inset:0;border-radius:inherit;border:1px solid #c8d3d0;
 }
-.deck-stack::before,.deck-stack::after{content:"";background:linear-gradient(145deg,#6b7475,#253036 65%);z-index:-1}
+ .deck-stack::before,.deck-stack::after{content:"";background:#fff;z-index:-1;border:1px solid #777}
 .deck-stack::before{transform:translate(12%,7%);box-shadow:0 3px 4px #0007}
 .deck-stack::after{transform:translate(6%,3.5%)}
 .deck-back{
   display:grid;place-items:center;overflow:hidden;
-  border:clamp(2px,calc(.38 * var(--play-h)),4px) solid #d5dad9;
-  background:repeating-linear-gradient(130deg,#ffffff06 0 1px,transparent 1px 10px),radial-gradient(ellipse at 50% 40%,#416947,#10251a 55%,#07120e);
-  box-shadow:inset 0 0 0 2px #1f382c,inset 0 0 10px #000b;
+  border:clamp(1px,calc(.30 * var(--play-h)),3px) solid #343434;
+  background:#fff;
+  box-shadow:inset 0 0 0 2px #fff;
 }
-.deck-back::before,.deck-back::after{content:"";position:absolute;width:60%;height:2px;background:linear-gradient(90deg,transparent,#9cf477,transparent);left:20%}
-.deck-back::before{top:12%}.deck-back::after{bottom:12%}
-.deck-back img{display:block;width:79%;max-height:68%;object-fit:contain;filter:drop-shadow(0 3px 6px #000b);border-radius:11%;border:1px solid #d2e8c674;user-select:none;pointer-events:none}
+.deck-back img{display:block;width:78%;max-height:68%;object-fit:contain;user-select:none;pointer-events:none;border:0;filter:none;background:#fff}
 #game .rail-actions{grid-template-columns:minmax(0,1fr);align-self:end;width:100%;min-height:0}
 #game .rail-button,#game .rail-actions .red{
   width:100%;min-height:0;height:clamp(22px,calc(6.6 * var(--play-h)),62px);
@@ -405,5 +403,4 @@ dialog table{width:100%;border-collapse:collapse;margin:15px 0}dialog td,dialog 
 #game .fullscreen-toggle{width:clamp(24px,calc(5 * var(--play-h)),42px);height:clamp(22px,calc(4.5 * var(--play-h)),40px);font-size:clamp(15px,calc(3.5 * var(--play-h)),28px)}
 html:fullscreen,html:-webkit-full-screen{width:100%;height:100%;background:#071015}
 
-/* Mundial: oryginalny znak na wierzchu talii. */
-.deck-back img{background:#fff;border-radius:8%;border:0;width:85%;max-height:72%;object-fit:contain;}
+
