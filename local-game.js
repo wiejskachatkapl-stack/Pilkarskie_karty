@@ -85,7 +85,7 @@
         readyToPlay:allReady(room),
         pendingComputerRoll:Number.isInteger(room.botPending)?room.botPending:null,
         lastRolls:room.lastRolls||[null,null],
-        score:room.score,ball:room.ball,hand:room.players[slot].hand,dice:room.dice,notice:room.notice};
+        score:room.score,ball:room.ball,hand:room.players[slot].hand,deckCount:room.deck.length,dice:room.dice,notice:room.notice};
     }
     function credentials(room,slot){return {code:room.code,token:room.players[slot].token,state:snapshot(room,slot)};}
     function run(action,data={}) {

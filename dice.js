@@ -14,9 +14,10 @@
     }
     function reset(){
       cancel();last=null;currentValue=1;
-      badge.classList.add('hidden');
+      badge.classList.remove('hidden');
       cube.style.transform=rotation(0,0);
-      caption.textContent='';
+      caption.textContent='Gotowa do rzutu';
+      caption.setAttribute('aria-label','Kostka gotowa do rzutu, brak wyniku');
     }
     function show(dice,animate=true,onSettled=()=>{}){
       if(!dice||!rotations[dice.value]){reset();return;}

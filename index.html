@@ -9,14 +9,14 @@
   <link rel="icon" href="./icons/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <title>Piłkarska gra karciana</title>
-  <link rel="stylesheet" href="./style.css?v=1020">
-  <script defer src="./countries.js?v=1020"></script>
-  <script defer src="./match-cards.js?v=1020"></script>
-  <script defer src="./card-palette.js?v=1020"></script>
-  <script defer src="./local-game.js?v=1020"></script>
-  <script defer src="./orientation.js?v=1020"></script>
-  <script defer src="./dice.js?v=1020"></script>
-  <script defer src="./app.js?v=1020"></script>
+  <link rel="stylesheet" href="./style.css?v=1022">
+  <script defer src="./countries.js?v=1022"></script>
+  <script defer src="./match-cards.js?v=1022"></script>
+  <script defer src="./card-palette.js?v=1022"></script>
+  <script defer src="./local-game.js?v=1022"></script>
+  <script defer src="./orientation.js?v=1022"></script>
+  <script defer src="./dice.js?v=1022"></script>
+  <script defer src="./app.js?v=1022"></script>
   <script defer src="./pwa.js"></script>
 </head>
 <body>
@@ -47,7 +47,7 @@
           <button id="join" type="button" class="start-button start-secondary">DOŁĄCZ DO POKOJU <span aria-hidden="true">→</span></button>
         </form>
         <button id="installApp" type="button" class="install-app" hidden>ZAINSTALUJ APLIKACJĘ <span aria-hidden="true">↓</span></button>
-        <p class="local-info">Tryb testowy — z komputerem lub z graczem w drugiej karcie. · v1020</p>
+        <p class="local-info">Tryb testowy — z komputerem lub z graczem w drugiej karcie. · v1022</p>
         <p id="lobbyStatus" class="message" aria-live="polite"></p>
       </div>
     </section>
@@ -55,7 +55,7 @@
 
   <main id="modeScreen" class="pre-match mode-screen hidden" aria-label="Wybór rozgrywki">
     <header class="setup-bar">
-      <span>Gracz: <strong id="modeNick"></strong> <small class="version-mark">v1020</small></span>
+      <span>Gracz: <strong id="modeNick"></strong> <small class="version-mark">v1022</small></span>
       <button type="button" class="setup-room" id="modeRoom">Pokój: <strong id="modeCode"></strong> · Kopiuj</button>
       <button type="button" class="setup-exit" id="modeExit">WYJŚCIE</button>
     </header>
@@ -77,7 +77,7 @@
 
   <main id="setupCountry" class="pre-match country-screen hidden" aria-labelledby="setupTitle">
     <header class="setup-bar">
-      <span>Gracz: <strong id="setupNick"></strong> <small class="version-mark">v1020</small></span>
+      <span>Gracz: <strong id="setupNick"></strong> <small class="version-mark">v1022</small></span>
       <button type="button" class="setup-room" id="setupRoom">Pokój: <strong id="setupCode"></strong> · Kopiuj</button>
       <button type="button" class="setup-exit" id="setupExit">WYJŚCIE</button>
     </header>
@@ -128,18 +128,20 @@
       <div class="score" aria-label="Wynik"><span id="score0">0</span><span class="colon">:</span><span id="score1">0</span></div>
       <p id="gameNotice" class="game-notice" aria-live="polite"></p>
       <div class="hand" id="hand" aria-label="Twoje pięć miejsc na karty"></div>
-      <div class="actions">
-        <button id="draw" class="red">DOBIERZ KARTĘ</button>
-        <button id="roll" class="red">RZUĆ KOSTKĄ</button>
-        <button id="exit" class="red">WYJŚCIE</button>
-        <button id="table" class="red">TABELA LIGI</button>
-      </div>
     </section>
-    <section class="pitch" aria-label="Boisko z pięcioma strefami">
-      <div class="pitch-inner">
-        <img src="./assets/boisko.webp" alt="Pionowe boisko z pięcioma pasami murawy i dwiema bramkami">
-        <span class="ball" id="ball" aria-label="Pozycja piłki">⚽</span>
-        <div id="diceBadge" class="dice hidden">
+    <aside class="play-controls" aria-label="Dobieranie kart i rzuty kostką">
+      <section class="draw-zone" aria-label="Talia kart meczowych">
+        <div class="deck-count">Talia: <strong id="deckCount">—</strong></div>
+        <div class="deck-space" aria-hidden="true">
+          <div class="deck-stack">
+            <div class="deck-back"><img src="./icons/icon-192.png" alt="" draggable="false"></div>
+          </div>
+        </div>
+        <button type="button" id="draw" class="red rail-button" disabled>DOBIERZ KARTĘ</button>
+      </section>
+      <section class="roll-zone" aria-label="Kostka do gry">
+        <div class="roll-space">
+          <div id="diceBadge" class="dice">
           <div class="dice-stage" aria-hidden="true">
             <div class="dice-shadow"></div>
             <div class="dice-tilt">
@@ -155,6 +157,18 @@
           </div>
           <small id="diceWho" class="dice-result" aria-live="polite"></small>
         </div>
+        </div>
+        <button type="button" id="roll" class="red rail-button">RZUĆ KOSTKĄ</button>
+      </section>
+      <div class="actions rail-actions">
+        <button type="button" id="exit" class="red rail-button">WYJŚCIE</button>
+        <button type="button" id="table" class="red rail-button">TABELA LIGI</button>
+      </div>
+    </aside>
+    <section class="pitch" aria-label="Boisko z pięcioma strefami">
+      <div class="pitch-inner">
+        <img src="./assets/boisko.webp" alt="Pionowe boisko z pięcioma pasami murawy i dwiema bramkami">
+        <span class="ball" id="ball" aria-label="Pozycja piłki">⚽</span>
       </div>
     </section>
   </main>

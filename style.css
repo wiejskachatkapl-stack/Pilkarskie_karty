@@ -280,3 +280,88 @@ dialog table{width:100%;border-collapse:collapse;margin:15px 0}dialog td,dialog 
 .hand-card-art.palette-loading{opacity:0}
 .hand-card-art.palette-fallback-red{filter:hue-rotate(254deg) drop-shadow(0 2px 3px #0008)}
 .hand-card-art.palette-fallback-offside{filter:hue-rotate(183deg) drop-shadow(0 2px 3px #0008)}
+
+/* v1022 — pełnoekranowa plansza: ręka / talia i kostka / boisko.
+   Rozmiar boiska wynika z proporcji oryginalnej grafiki (2:3), nie z połowy ekranu. */
+#game{
+  --play-w:1vw;--play-h:1vh;
+  --play-w:1dvw;--play-h:1dvh;
+  --rail-w:min(calc(16 * var(--play-w)),calc(26 * var(--play-h)));
+  --pitch-w:min(calc(40 * var(--play-w)),calc(66.6667 * var(--play-h)));
+  grid-template-columns:minmax(0,1fr) var(--rail-w) var(--pitch-w);
+}
+#game .panel{
+  grid-template-rows:auto minmax(0,1.08fr) auto auto minmax(0,1fr);
+  gap:clamp(3px,calc(.75 * var(--play-h)),8px);
+  padding:clamp(4px,calc(1.05 * var(--play-h)),12px) clamp(5px,calc(1.05 * var(--play-w)),22px);
+}
+#game .topline{font-size:clamp(10px,min(calc(1.5 * var(--play-w)),calc(2.8 * var(--play-h))),25px)}
+#game .teams{gap:3%;padding:0 2%}
+#game .team-caption{font-size:clamp(8px,min(calc(1.1 * var(--play-w)),calc(2.25 * var(--play-h))),17px)}
+#game .score{font-size:clamp(20px,calc(7 * var(--play-h)),72px);padding:0 2%}
+#game .game-notice{font-size:clamp(9px,min(calc(1.2 * var(--play-w)),calc(2.3 * var(--play-h))),16px)}
+#game .hand{gap:1%;align-items:stretch}
+#game .slot{min-height:0}
+#game .actions{gap:clamp(3px,calc(.8 * var(--play-h)),9px)}
+#game .actions .red{
+  height:clamp(24px,calc(6.6 * var(--play-h)),62px);
+  font-size:clamp(10px,min(calc(2 * var(--play-w)),calc(3.5 * var(--play-h))),28px);
+}
+#game .pitch{background:radial-gradient(ellipse,#16341b,#091a10)}
+#game .ball{font-size:clamp(14px,calc(4.1 * var(--play-h)),44px)}
+/* Panel pośrodku, talia i jej przycisk nad kostką. */
+.play-controls{
+  min-width:0;min-height:0;display:grid;
+  grid-template-rows:minmax(0,45fr) minmax(0,34fr) minmax(0,21fr);
+  gap:clamp(4px,calc(.8 * var(--play-h)),10px);
+  padding:clamp(5px,calc(1.3 * var(--play-h)),14px) clamp(4px,calc(1 * var(--play-h)),12px);
+  background:linear-gradient(180deg,#17211e,#131a1b 65%,#0d1914);
+  border-left:1px solid #53605980;border-right:1px solid #51605770;
+  overflow:hidden;
+}
+.draw-zone,.roll-zone{min-width:0;min-height:0;display:grid;align-items:center;justify-items:stretch;gap:clamp(3px,calc(.65 * var(--play-h)),8px)}
+.draw-zone{grid-template-rows:auto minmax(0,1fr) auto}
+.roll-zone{grid-template-rows:minmax(0,1fr) auto;border-top:1px solid #aebfb82e;padding-top:clamp(3px,calc(.9 * var(--play-h)),10px)}
+.deck-count{text-align:center;line-height:1.15;font-size:clamp(9px,min(calc(2.25 * var(--play-h)),calc(1.45 * var(--play-w))),18px);color:#e4ece8;font-weight:600;white-space:nowrap}
+.deck-count strong{font-variant-numeric:tabular-nums;color:#c5f3ac}
+.deck-space{display:grid;place-items:center;position:relative;min-width:0;min-height:0;height:100%;container-type:size}
+.deck-stack{
+  width:min(77%, 59cqh);aspect-ratio:2/3;position:relative;isolation:isolate;
+  border-radius:9%;box-shadow:0 4px 13px #000b;transform:translate(-3%,-3%);
+}
+.deck-stack::before,.deck-stack::after,.deck-back{
+  position:absolute;inset:0;border-radius:inherit;border:1px solid #c8d3d0;
+}
+.deck-stack::before,.deck-stack::after{content:"";background:linear-gradient(145deg,#6b7475,#253036 65%);z-index:-1}
+.deck-stack::before{transform:translate(12%,7%);box-shadow:0 3px 4px #0007}
+.deck-stack::after{transform:translate(6%,3.5%)}
+.deck-back{
+  display:grid;place-items:center;overflow:hidden;
+  border:clamp(2px,calc(.38 * var(--play-h)),4px) solid #d5dad9;
+  background:repeating-linear-gradient(130deg,#ffffff06 0 1px,transparent 1px 10px),radial-gradient(ellipse at 50% 40%,#416947,#10251a 55%,#07120e);
+  box-shadow:inset 0 0 0 2px #1f382c,inset 0 0 10px #000b;
+}
+.deck-back::before,.deck-back::after{content:"";position:absolute;width:60%;height:2px;background:linear-gradient(90deg,transparent,#9cf477,transparent);left:20%}
+.deck-back::before{top:12%}.deck-back::after{bottom:12%}
+.deck-back img{display:block;width:79%;max-height:68%;object-fit:contain;filter:drop-shadow(0 3px 6px #000b);border-radius:11%;border:1px solid #d2e8c674;user-select:none;pointer-events:none}
+#game .rail-actions{grid-template-columns:minmax(0,1fr);align-self:end;width:100%;min-height:0}
+#game .rail-button,#game .rail-actions .red{
+  width:100%;min-height:0;height:clamp(22px,calc(6.6 * var(--play-h)),62px);
+  font-size:clamp(9px,min(calc(2.7 * var(--play-h)),calc(1.45 * var(--play-w))),21px);
+  white-space:normal;overflow-wrap:normal;padding:2px 3px;border-width:clamp(1px,calc(.24 * var(--play-h)),2px);
+}
+.roll-space{display:grid;place-items:center;min-height:0;height:100%;container-type:size}
+#game .dice{
+  --die-size:min(54cqw,42cqh);
+  position:relative;top:auto;right:auto;left:auto;
+  display:grid;justify-items:center;gap:clamp(2px,calc(.4 * var(--play-h)),4px);max-width:100%;
+}
+#game .dice-result{
+  background:#0b2116ae;max-width:100%;width:max-content;
+  font-size:clamp(8px,min(calc(2 * var(--play-h)),calc(1.2 * var(--play-w))),15px);
+  text-align:center;
+}
+@media(orientation:portrait){
+  #game{--play-h:min(1dvh,.60vw)}
+  body.game-phone #game{--play-w:1dvh;--play-h:1dvw}
+}

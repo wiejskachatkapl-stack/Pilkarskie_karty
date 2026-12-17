@@ -1,4 +1,4 @@
-PIŁKARSKA GRA KARCIANA — v1020 GITHUB
+PIŁKARSKA GRA KARCIANA — v1022 GITHUB
 Wersja statyczna do testów bez serwera i bez Firebase.
 
 1. Wypakuj ZIP. Wszystkie pliki oraz folder assets umieść w głównym
@@ -6,6 +6,32 @@ Wersja statyczna do testów bez serwera i bez Firebase.
 2. W ustawieniach repozytorium w zakładce Pages wybierz źródło publikacji
    z gałęzi (np. main) i właściwy katalog, a następnie zapisz.
 3. Po opublikowaniu otwórz adres GitHub Pages.
+
+AKTUALIZACJA v1022 — PLANSZA ADAPTACYJNA
+- Wypakuj paczkę do katalogu aktualnej gry v1021 i nadpisz pliki.
+- Plansza wykorzystuje trzy części: karty reprezentacji, wynik i ręka gracza
+  po lewej, talia i kostka pośrodku, pełne pionowe boisko po prawej.
+- W środkowej kolumnie nad kostką znajduje się stos kart z aktualną liczbą
+  pozostałych w talii i przyciskiem DOBIERZ KARTĘ. Karty nadal wchodzą na rękę.
+- Kostka 3D jest widoczna przed pierwszym rzutem; rzuty są animowane pod talią.
+- WYJŚCIE i TABELA LIGI są na dole środkowej kolumny. Dzięki temu lewa
+  część zapewnia większą powierzchnię kartom reprezentacji i meczowym.
+- Na telefonie zachowano poziomą orientację rozgrywki. Rozmiary elementów
+  są automatycznie dopasowane do dostępnej szerokości i wysokości ekranu.
+- Nie zmieniono zasad tasowania, limitu pięciu kart ani rozgrywki z komputerem.
+  Dobieranie jest aktywne tylko jeśli ręka ma mniej niż pięć kart.
+- Po publikacji zamknij wszystkie karty/PWA i ponownie uruchom grę online.
+  Wersja przy logowaniu i menu: v1022.
+
+AKTUALIZACJA v1021 — PRZYWRÓCENIE GRAFIK OBRONY
+- Wypakuj paczkę do katalogu aktualnej gry v1020 i nadpisz pliki.
+- Paczka ponownie zawiera oryginalne grafiki +1, +2 i +3 OBRONA.
+  Zachowaj dokładną strukturę assets/cards na GitHub Pages.
+- Odwołania do tych grafik są odświeżane również w rozdanych już kartach.
+  Jeśli obraz się nie wczyta, widoczna pozostanie nazwa karty.
+- Po publikacji zamknij wszystkie karty/PWA i ponownie uruchom grę online.
+  Wersja przy logowaniu i menu: v1021.
+- Nie zmieniono kolorystyki, wartości kart ani zasad gry.
 
 AKTUALIZACJA v1020 — KOLORY KART MECZOWYCH
 - Wypakuj ZIP do katalogu aktualnej gry v1019 i nadpisz pliki.

@@ -65,24 +65,31 @@ function render(next,animateDice=true){
     change.classList.toggle('hidden',!own);
     el('leagueTeam'+i).textContent=country.name;
   }
+  el('deckCount').textContent=Number.isInteger(next.deckCount)?String(next.deckCount):'—';
   el('hand').replaceChildren();
   for(let i=0;i<5;i++){
     const slot=document.createElement('div');slot.className='slot';
     const card=next.hand[i];
     if(card){
       slot.classList.add('filled');
-      if(card.image){
-        slot.classList.add('graphic');
-        const image=document.createElement('img');image.className='hand-card-art';image.alt=card.name;
-        if(window.CardPalette)window.CardPalette.setImage(image,card);
-        else image.src=card.image;
-        image.draggable=false;
-        slot.append(image);
-      }else{
+      // Również karty już zapisane w pokoju korzystają z aktualnego katalogu grafik.
+      const definition=MatchCardCatalog.get(card.type);
+      const artwork={...card,image:definition?.image||card.image};
+      const showFallback=()=>{
+        slot.classList.remove('graphic');
         const icon=document.createElement('b');icon.textContent='⚽';
         const txt=document.createElement('span');txt.textContent=card.name;
-        slot.append(icon,txt);
-      }
+        slot.replaceChildren(icon,txt);
+      };
+      if(artwork.image){
+        slot.classList.add('graphic');
+        const image=document.createElement('img');image.className='hand-card-art';image.alt=card.name;
+        image.draggable=false;
+        slot.append(image);
+        image.addEventListener('error',showFallback,{once:true});
+        if(window.CardPalette)window.CardPalette.setImage(image,artwork);
+        else image.src=artwork.image;
+      }else showFallback();
     }
     el('hand').append(slot);
   }
@@ -334,7 +341,7 @@ countryGrid.addEventListener('click',async event=>{
 });
 el('roomForm').addEventListener('submit',e=>{e.preventDefault();start('create');});
 el('join').addEventListener('click',()=>start('join'));
-el('draw').addEventListener('click',()=>act('draw'));
+el('draw').addEventListener('click',()=>{if(!el('draw').disabled)void act('draw');});
 el('roll').addEventListener('click',()=>{if(!el('roll').disabled)void act('roll');});
 el('exit').addEventListener('click',async()=>{
   if(busy||!confirm('Opuścić pokój?'))return;

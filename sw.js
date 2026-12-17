@@ -1,12 +1,12 @@
 'use strict';
 // Use a scope-specific cache name to avoid interfering with other GitHub Pages apps.
-importScripts('./countries.js?v=1020','./match-cards.js?v=1020');
-const VERSION='1020';
+importScripts('./countries.js?v=1022','./match-cards.js?v=1022');
+const VERSION='1022';
 const SCOPE=self.registration.scope;
 const PREFIX='pgk-pwa:'+SCOPE+':';
 const CACHE=PREFIX+VERSION;
 const FILES=[
-  './','./index.html','./countries.js?v=1020','./match-cards.js?v=1020','./card-palette.js?v=1020','./style.css?v=1020','./app.js?v=1020','./orientation.js?v=1020','./dice.js?v=1020','./local-game.js?v=1020','./pwa.js',
+  './','./index.html','./countries.js?v=1022','./match-cards.js?v=1022','./card-palette.js?v=1022','./style.css?v=1022','./app.js?v=1022','./orientation.js?v=1022','./dice.js?v=1022','./local-game.js?v=1022','./pwa.js',
   './manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png',
   './icons/icon-maskable-512.png','./icons/favicon.png',
   './assets/boisko.webp','./assets/menu-rozgrywek.webp','./assets/stadion-start.webp',
