@@ -1,9 +1,10 @@
 'use strict';
 // Lokalna warstwa danych. Później można zastąpić ją adapterem Firebase.
 (function(root) {
+  const catalog=typeof module==='object'&&module.exports?require('./countries.js'):root.CountryCatalog;
   function createStore(storage, random = Math.random, scope = 'pgk-local-v1002:') {
     const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    const teams = ['Polska','Brazylia'];
+    const teamOf=(player,slot)=>catalog.get(player?.teamId)||catalog.get(catalog.defaults[slot]);
     // Tymczasowa pula testowa: każdy typ ma takie samo prawdopodobieństwo.
     const cardTypes = [
       {type:'obrona-1',name:'+1 OBRONA',image:'./assets/cards/obrona-1.webp'},
@@ -33,7 +34,7 @@
       return {id:randomString(12,'0123456789abcdef'),...type};
     }
     function initialHand(){return Array.from({length:CARD_LIMIT},()=>newCard());}
-    function newPlayer(nick){return {nick,token:randomString(40,'0123456789abcdef'),hand:initialHand()};}
+    function newPlayer(nick,slot){return {nick,teamId:catalog.defaults[slot],token:randomString(40,'0123456789abcdef'),hand:initialHand()};}
     function migrateCards(room){
       // Jednorazowe rozdanie po aktualizacji do pełnej puli dziewięciu typów.
       // Kolejne odświeżenia zachowują rozdanie, pokój i wynik.
@@ -52,7 +53,8 @@
     }
     function snapshot(room,slot) {
       return {code:room.code,slot,nick:room.players[slot].nick,
-        players:room.players.map((p,i)=>p?{nick:p.nick,team:teams[i],handCount:p.hand.length}:null),
+        players:room.players.map((p,i)=>p?{nick:p.nick,team:teamOf(p,i).name,teamId:teamOf(p,i).id,handCount:p.hand.length}:null),
+        teams:room.players.map(teamOf),
         score:room.score,ball:room.ball,hand:room.players[slot].hand,dice:room.dice,notice:room.notice};
     }
     function credentials(room,slot){return {code:room.code,token:room.players[slot].token,state:snapshot(room,slot)};}
@@ -60,7 +62,7 @@
       if(action==='create'){
         const nick=nickOf(data.nick);let code;
         do{code=randomString(5,alphabet);}while(load(code));
-        const room={code,cardVersion:CARD_VERSION,players:[newPlayer(nick),null],score:[0,0],ball:3,dice:null,notice:'Oczekiwanie na drugiego gracza.'};
+        const room={code,cardVersion:CARD_VERSION,players:[newPlayer(nick,0),null],score:[0,0],ball:3,dice:null,notice:'Oczekiwanie na drugiego gracza.'};
         save(room);return credentials(room,0);
       }
       if(action==='join'){
@@ -70,12 +72,17 @@
         if(slot<0)throw Error('Pokój jest pełny.');
         if(room.players.some(p=>p?.nick.toLowerCase()===nick.toLowerCase()))throw Error('Ten nick jest już zajęty w tym pokoju.');
         migrateCards(room);
-        room.players[slot]=newPlayer(nick);room.notice=nick+' dołączył do pokoju.';
+        room.players[slot]=newPlayer(nick,slot);room.notice=nick+' dołączył do pokoju.';
         save(room);return credentials(room,slot);
       }
       const {room,slot,player}=locate(data);
       if(action==='state')return snapshot(room,slot);
-      if(action==='draw'){
+      if(action==='setTeam'){
+        const team=catalog.get(data.teamId);
+        if(!team)throw Error('Nie znaleziono reprezentacji.');
+        player.teamId=team.id;
+        room.notice=player.nick+' wybrał reprezentację: '+team.name+'.';
+      }else if(action==='draw'){
         if(player.hand.length>=CARD_LIMIT)throw Error('Masz już 5 kart.');
         player.hand.push(newCard());
         room.notice=player.nick+' dobrał kartę.';

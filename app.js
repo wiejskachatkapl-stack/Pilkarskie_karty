@@ -22,6 +22,15 @@ function render(next,animateDice=true){
   for(let i=0;i<2;i++){
     el('nick'+i).textContent=next.players[i]?(next.players[i].nick+(i===next.slot?' (Ty)':'')):'Oczekiwanie…';
     el('score'+i).textContent=next.score[i];
+    const country=next.teams[i];
+    const image=el('teamImage'+i),button=el('teamButton'+i),change=el('teamChange'+i);
+    if(image.getAttribute('src')!==country.image)image.src=country.image;
+    image.alt=country.name;
+    const own=i===next.slot;
+    button.disabled=!own;button.title=own?'Zmień reprezentację: '+country.name:country.name;
+    button.setAttribute('aria-label',button.title);
+    change.classList.toggle('hidden',!own);
+    el('leagueTeam'+i).textContent=country.name;
   }
   el('hand').replaceChildren();
   for(let i=0;i<5;i++){
@@ -63,6 +72,8 @@ window.addEventListener('storage',async event=>{
   catch(e){goLobby(e.message);}
 });
 function goLobby(text=''){
+  if(el('countryPicker').open)el('countryPicker').close();
+  if(el('league').open)el('league').close();
   window.GameOrientation?.leave();
   diceView.reset();
   session=null;state=null;busy=false;remember();
@@ -78,13 +89,59 @@ async function start(action){
   }catch(e){message(e.message,true);}
   finally{busy=false;el('create').disabled=false;el('join').disabled=false;}
 }
-async function act(action){
-  if(busy||!session)return;
+async function act(action,data={}){
+  if(busy||!session)return false;
   busy=true;el('draw').disabled=true;el('roll').disabled=true;
-  try{const response=await api(action,session);busy=false;render(response);}
-  catch(e){message(e.message);}
+  try{const response=await api(action,{...session,...data});busy=false;render(response);return true;}
+  catch(e){message(e.message);return false;}
   finally{busy=false;if(state){el('draw').disabled=state.hand.length===5;el('roll').disabled=false;}}
 }
+// Wybór kraju nie zmienia kart akcji, wyniku ani stanu piłki.
+const countryPicker=el('countryPicker');
+const countrySearch=el('countrySearch'),countryContinent=el('countryContinent'),countryGrid=el('countryGrid');
+const countryList=[...CountryCatalog.list].sort((a,b)=>a.name.localeCompare(b.name,'pl'));
+const normalizeCountry=text=>text.toLocaleLowerCase('pl').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');
+for(const continent of CountryCatalog.continents){
+  const option=document.createElement('option');option.value=continent;option.textContent=continent;countryContinent.append(option);
+}
+function filterCountries(){
+  const query=normalizeCountry(countrySearch.value.trim());
+  const filtered=countryList.filter(country=>(!countryContinent.value||country.continent===countryContinent.value)&&
+    (!query||normalizeCountry(country.name).includes(query)));
+  const selected=state?.teams[state.slot]?.id;
+  const frag=document.createDocumentFragment();
+  for(const country of filtered){
+    const button=document.createElement('button');button.type='button';button.className='country-option';
+    button.dataset.teamId=country.id;button.setAttribute('aria-pressed',String(selected===country.id));
+    const img=document.createElement('img');img.src=country.image;img.alt='';img.loading='lazy';img.decoding='async';img.draggable=false;
+    const name=document.createElement('span');name.textContent=country.name;
+    button.append(img,name);frag.append(button);
+  }
+  countryGrid.replaceChildren(frag);
+  countryGrid.scrollTop=0;
+  el('countryCount').textContent=filtered.length?filtered.length+' / '+countryList.length+' reprezentacji':'Brak pasujących reprezentacji.';
+}
+function openCountryPicker(){
+  if(!state||busy||countryPicker.open)return;
+  countrySearch.value='';countryContinent.value='';
+  filterCountries();countryPicker.showModal();el('closeCountryPicker').focus();
+}
+for(let i=0;i<2;i++){
+  const openOwn=()=>{if(state?.slot===i)openCountryPicker();};
+  el('teamButton'+i).addEventListener('click',openOwn);
+  el('teamChange'+i).addEventListener('click',openOwn);
+}
+countrySearch.addEventListener('input',filterCountries);
+countryContinent.addEventListener('change',filterCountries);
+el('closeCountryPicker').addEventListener('click',()=>countryPicker.close());
+countryGrid.addEventListener('click',async event=>{
+  const button=event.target.closest('button[data-team-id]');
+  if(!button||busy||!state)return;
+  const teamId=button.dataset.teamId;
+  if(state.teams[state.slot].id===teamId){countryPicker.close();return;}
+  if(await act('setTeam',{teamId})){if(countryPicker.open)countryPicker.close();}
+  else if(countryPicker.open)el('countryCount').textContent='Nie udało się zmienić reprezentacji. Spróbuj ponownie.';
+});
 el('roomForm').addEventListener('submit',e=>{e.preventDefault();start('create');});
 el('join').addEventListener('click',()=>start('join'));
 el('draw').addEventListener('click',()=>act('draw'));

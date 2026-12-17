@@ -1,4 +1,4 @@
-PIŁKARSKA GRA KARCIANA — v1002 GITHUB
+PIŁKARSKA GRA KARCIANA — v1016 GITHUB
 Wersja statyczna do testów bez serwera i bez Firebase.
 
 1. Wypakuj ZIP. Wszystkie pliki oraz folder assets umieść w głównym
@@ -6,6 +6,19 @@ Wersja statyczna do testów bez serwera i bez Firebase.
 2. W ustawieniach repozytorium w zakładce Pages wybierz źródło publikacji
    z gałęzi (np. main) i właściwy katalog, a następnie zapisz.
 3. Po opublikowaniu otwórz adres GitHub Pages.
+
+AKTUALIZACJA v1016:
+- Wypakuj paczkę aktualizacyjną do katalogu aktualnej gry i nadpisz pliki.
+  Na GitHubie zachowaj strukturę folderów, w szczególności assets/countries.
+- Otwórz ponownie grę w przeglądarce lub aplikacji PWA po opublikowaniu.
+  Przy pierwszej aktualizacji pozostaw połączenie z Internetem, aby zapisać
+  w pamięci podręcznej wszystkie 231 grafik (około 13 MB).
+- Po utworzeniu pokoju lub dołączeniu kliknij swoją kartę państwa albo
+  przycisk „Zmień”. Wybierz państwo z listy, wyszukaj po nazwie lub kontynencie.
+- Domyślne reprezentacje to Polska i Brazylia. Wybór w pokoju może zmienić
+  każdy gracz wyłącznie dla siebie. Karty A/O/P pozostają puste.
+- Dotychczasowy stan pokoju, rozdane karty, kostka, boisko i logowanie
+  zachowują dotychczasowe działanie. Pokoje nadal są lokalne.
 
 TEST GRY:
 - Utwórz pokój jako pierwszy gracz.
@@ -16,7 +29,7 @@ TEST GRY:
 - Osobne urządzenia, okno prywatne lub inne profile nie dzielą danych.
   Gra po Internecie i wspólne pokoje zostaną dodane przez Firebase.
 - Dane testowe są zapisywane lokalnie w przeglądarce; nie są kontem online.
-- Wynik 0:0, karta testowa i piłka na środku są tymczasowe, do ustalenia zasad gry.
+- Wynik 0:0 i piłka na środku są tymczasowe, do ustalenia zasad gry.
   Nie ma jeszcze automatycznych tur, punktacji A/O/P ani działającej ligi.
 
 Node.js i plik START_SERWERA.bat nie są tutaj potrzebne.

@@ -166,3 +166,42 @@ dialog table{width:100%;border-collapse:collapse;margin:15px 0}dialog td,dialog 
   body.game-phone .slot{border-width:1.5px}
   body.game-phone .slot.filled.graphic{border-width:0}
 }
+
+/* v1016 — pełna kolekcja reprezentacji; gra zachowuje dotychczasowe proporcje. */
+.team-card{width:100%;min-height:0;min-width:0;flex:1 1 0;display:block;padding:0;border:0;background:none;color:inherit;border-radius:8px;overflow:visible}
+.team-card:disabled{opacity:1;cursor:default}
+.team-card img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 4px #0009)}
+.team-card:not(:disabled):hover img{filter:drop-shadow(0 0 7px #dceac75c)}
+.team-card:focus-visible,.team-change:focus-visible{outline:2px solid #ffdc61;outline-offset:2px}
+.team-caption{display:flex;align-items:center;justify-content:center;max-width:100%;min-width:0;gap:6px;flex-shrink:0;height:1.15em;font-size:clamp(8px,1.1vw,17px)}
+.team-caption .team-nick{font-size:inherit;min-width:0}
+.team-change{font-size:inherit;line-height:1.05;font-weight:bold;color:#ffdf8a;flex:none;padding:0 2px;background:none;border:0;text-decoration:underline;text-underline-offset:2px}
+#countryPicker[open]{width:min(920px,94vw);max-width:none;max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;gap:10px;padding:clamp(10px,2vw,22px);overflow:hidden}
+.country-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.country-header h2{margin:0;font-size:clamp(18px,2.4vw,27px);line-height:1.2}
+.country-close{width:36px;height:36px;flex:none;border:1px solid #78868a;border-radius:8px;background:#283337;color:white;font-size:19px}
+.country-filters{display:grid;grid-template-columns:1fr minmax(0, .8fr);gap:8px;flex-shrink:0}
+.country-filters input,.country-filters select{display:block;min-width:0;width:100%;padding:9px 10px;border:1px solid #6b7779;border-radius:7px;background:#10181b;color:#fff;font-size:16px}
+.country-filters input:focus,.country-filters select:focus{outline:2px solid #ffdc61;outline-offset:1px}
+#countryPicker .country-count{margin:0;font-size:12px;line-height:1.2;color:#b8c5c6;flex-shrink:0}
+.country-grid{min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));align-content:start;gap:8px;padding:3px;scrollbar-color:#677576 #1b2225}
+.country-option{min-width:0;display:flex;flex-direction:column;gap:3px;align-items:center;padding:5px;border:1px solid #596468;border-radius:8px;background:#11181c;color:#e8eeee;font-size:12px;line-height:1.25;font-weight:bold}
+.country-option img{width:100%;aspect-ratio:960/750;object-fit:contain;display:block}
+.country-option span{text-align:center;overflow-wrap:anywhere}
+.country-option[aria-pressed="true"]{border:2px solid #f4d46b;padding:4px;background:#3d3b24}
+.country-option:hover,.country-option:focus-visible,.country-close:focus-visible{border-color:#ffdc61;outline:1px solid #ffdc61;outline-offset:1px}
+@media (max-height:500px) and (orientation:landscape){
+  #countryPicker[open]{max-height:94dvh;padding:8px 12px;gap:6px}
+  .country-header h2{font-size:18px}
+  .country-close{width:30px;height:30px;font-size:16px}
+  .country-filters input,.country-filters select{padding:5px 8px;min-height:32px}
+  .country-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:5px}
+}
+@media (orientation:portrait){
+  body.game-phone .team-caption{font-size:clamp(8px,calc(1.1 * var(--play-w)),17px)}
+  body.game-phone #countryPicker[open]{width:min(920px,94dvh);max-height:94dvw;padding:9px 12px;gap:6px;overflow:hidden}
+  body.game-phone .country-header h2{font-size:18px}
+  body.game-phone .country-close{width:30px;height:30px;font-size:16px}
+  body.game-phone .country-filters input,body.game-phone .country-filters select{padding:5px 8px;min-height:32px}
+  body.game-phone .country-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:5px}
+}
