@@ -43,7 +43,7 @@
       return card;
     }
     function fillHand(room,player){while(player.hand.length<CARD_LIMIT)dealOne(room,player);}
-    function newPlayer(nick,slot){return {nick,teamId:catalog.defaults[slot],token:randomString(40,'0123456789abcdef'),hand:[]};}
+    function newPlayer(nick,slot){return {nick,teamId:catalog.defaults[slot],teamReady:false,token:randomString(40,'0123456789abcdef'),hand:[]};}
     function migrateCards(room){
       // Jednorazowe rozdanie z nowej talii po aktualizacji starszego pokoju.
       // Następne odświeżenia zachowują ręce, kolejność talii i pozostały stan pokoju.
@@ -59,13 +59,17 @@
       if(!room)throw Error('Pokój nie istnieje w tej przeglądarce.');
       const slot=room.players.findIndex(p=>p&&p.token===session?.token);
       if(slot<0)throw Error('Sesja wygasła.');
-      if(migrateCards(room))save(room);
+      let changed=migrateCards(room);
+      // Starsze pokoje nie miały etapu potwierdzania reprezentacji.
+      for(const participant of room.players)if(participant&&typeof participant.teamReady!=='boolean'){participant.teamReady=false;changed=true;}
+      if(changed)save(room);
       return {room,slot,player:room.players[slot]};
     }
     function snapshot(room,slot) {
       return {code:room.code,slot,nick:room.players[slot].nick,
-        players:room.players.map((p,i)=>p?{nick:p.nick,team:teamOf(p,i).name,teamId:teamOf(p,i).id,handCount:p.hand.length}:null),
+        players:room.players.map((p,i)=>p?{nick:p.nick,team:teamOf(p,i).name,teamId:teamOf(p,i).id,handCount:p.hand.length,teamReady:p.teamReady===true}:null),
         teams:room.players.map(teamOf),
+        readyToPlay:room.players.every(p=>p?.teamReady===true),
         score:room.score,ball:room.ball,hand:room.players[slot].hand,dice:room.dice,notice:room.notice};
     }
     function credentials(room,slot){return {code:room.code,token:room.players[slot].token,state:snapshot(room,slot)};}
@@ -89,16 +93,27 @@
       }
       const {room,slot,player}=locate(data);
       if(action==='state')return snapshot(room,slot);
-      if(action==='setTeam'){
+      if(action==='confirmTeam'){
+        const team=catalog.get(data.teamId);
+        if(!team)throw Error('Nie znaleziono reprezentacji.');
+        if(room.players.every(p=>p?.teamReady===true))throw Error('Mecz już się rozpoczął.');
+        player.teamId=team.id;player.teamReady=true;
+        room.notice=room.players.every(p=>p?.teamReady===true)?'Obaj gracze gotowi. Rozpocznij mecz!':player.nick+' wybrał reprezentację: '+team.name+'.';
+      }else if(action==='cancelTeam'){
+        if(room.players.every(p=>p?.teamReady===true))throw Error('Mecz już się rozpoczął.');
+        player.teamReady=false;room.notice=player.nick+' wybiera reprezentację.';
+      }else if(action==='setTeam'){
         const team=catalog.get(data.teamId);
         if(!team)throw Error('Nie znaleziono reprezentacji.');
         player.teamId=team.id;
         room.notice=player.nick+' wybrał reprezentację: '+team.name+'.';
       }else if(action==='draw'){
+        if(!room.players.every(p=>p?.teamReady===true))throw Error('Poczekaj na wybór reprezentacji przez obu graczy.');
         if(player.hand.length>=CARD_LIMIT)throw Error('Masz już 5 kart.');
         dealOne(room,player);
         room.notice=player.nick+' dobrał kartę.';
       }else if(action==='roll'){
+        if(!room.players.every(p=>p?.teamReady===true))throw Error('Poczekaj na wybór reprezentacji przez obu graczy.');
         room.dice={value:1+Math.floor(random()*6),nick:player.nick,seq:(Number(room.dice?.seq)||0)+1};
         room.notice=player.nick+' wyrzucił '+room.dice.value+'.';
       }else if(action==='leave'){

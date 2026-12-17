@@ -68,7 +68,7 @@
   // Click na przycisku gry zapewnia aktywację także przy dotyku (pointerdown
   // ekranu dotykowego sam nie zawsze jest aktywacją). Nie wymuszamy obrotu przy wyjściu.
   doc.addEventListener('click',event=>{
-    if(active&&!locked&&event.target.closest?.('#game')&&!event.target.closest?.('#exit'))void ensure(true);
+    if(active&&!locked&&event.target.closest?.('#game,#modeScreen,#setupCountry')&&!event.target.closest?.('#exit,#modeExit,#setupExit'))void ensure(true);
   },true);
   doc.addEventListener('fullscreenchange',()=>{
     if(!doc.fullscreenElement){

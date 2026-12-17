@@ -9,13 +9,13 @@
   <link rel="icon" href="./icons/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <title>Piłkarska gra karciana</title>
-  <link rel="stylesheet" href="./style.css?v=1017">
-  <script defer src="./countries.js?v=1017"></script>
-  <script defer src="./match-cards.js?v=1017"></script>
-  <script defer src="./local-game.js?v=1017"></script>
-  <script defer src="./orientation.js?v=1017"></script>
-  <script defer src="./dice.js?v=1017"></script>
-  <script defer src="./app.js?v=1017"></script>
+  <link rel="stylesheet" href="./style.css?v=1018">
+  <script defer src="./countries.js?v=1018"></script>
+  <script defer src="./match-cards.js?v=1018"></script>
+  <script defer src="./local-game.js?v=1018"></script>
+  <script defer src="./orientation.js?v=1018"></script>
+  <script defer src="./dice.js?v=1018"></script>
+  <script defer src="./app.js?v=1018"></script>
   <script defer src="./pwa.js"></script>
 </head>
 <body>
@@ -46,10 +46,63 @@
           <button id="join" type="button" class="start-button start-secondary">DOŁĄCZ DO POKOJU <span aria-hidden="true">→</span></button>
         </form>
         <button id="installApp" type="button" class="install-app" hidden>ZAINSTALUJ APLIKACJĘ <span aria-hidden="true">↓</span></button>
-        <p class="local-info">Tryb testowy — pokoje w kartach tej samej przeglądarki.</p>
+        <p class="local-info">Tryb testowy — pokoje w kartach tej samej przeglądarki. · v1018</p>
         <p id="lobbyStatus" class="message" aria-live="polite"></p>
       </div>
     </section>
+  </main>
+
+  <main id="modeScreen" class="pre-match mode-screen hidden" aria-label="Wybór rozgrywki">
+    <header class="setup-bar">
+      <span>Gracz: <strong id="modeNick"></strong> <small class="version-mark">v1018</small></span>
+      <button type="button" class="setup-room" id="modeRoom">Pokój: <strong id="modeCode"></strong> · Kopiuj</button>
+      <button type="button" class="setup-exit" id="modeExit">WYJŚCIE</button>
+    </header>
+    <div class="mode-art-area">
+      <div class="mode-art">
+        <img src="./assets/menu-rozgrywek.webp" alt="" draggable="false">
+        <h1 class="visually-hidden">Piłkarska gra karciana — wybierz rozgrywkę</h1>
+        <button type="button" class="mode-hit mode-single" id="modeSingle" aria-label="Mecz pojedynczy"><span class="visually-hidden">Mecz pojedynczy</span></button>
+        <button type="button" class="mode-hit mode-nations" id="modeNations" aria-label="Liga Narodów"><span class="visually-hidden">Liga Narodów</span></button>
+        <button type="button" class="mode-hit mode-world" id="modeWorld" aria-label="Mundial"><span class="visually-hidden">Mundial</span></button>
+        <section class="mode-info hidden" id="modeInfo" aria-live="polite">
+          <h2 id="modeInfoTitle"></h2>
+          <p>Ten tryb rozgrywek jest w przygotowaniu.</p>
+          <button type="button" class="metal-button" id="modeInfoClose">WRÓĆ</button>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <main id="setupCountry" class="pre-match country-screen hidden" aria-labelledby="setupTitle">
+    <header class="setup-bar">
+      <span>Gracz: <strong id="setupNick"></strong> <small class="version-mark">v1018</small></span>
+      <button type="button" class="setup-room" id="setupRoom">Pokój: <strong id="setupCode"></strong> · Kopiuj</button>
+      <button type="button" class="setup-exit" id="setupExit">WYJŚCIE</button>
+    </header>
+    <h1 id="setupTitle" class="setup-title">WYBIERZ SWOJĄ REPREZENTACJĘ</h1>
+    <div class="setup-continent-tabs" id="setupContinentTabs" aria-label="Kontynenty"></div>
+    <div id="setupChooseArea" class="setup-choose-area">
+      <div class="setup-tools">
+        <label class="visually-hidden" for="setupSearch">Szukaj państwa</label>
+        <input id="setupSearch" type="search" placeholder="Szukaj państwa…" autocomplete="off">
+        <span id="setupPageInfo" aria-live="polite"></span>
+      </div>
+      <div class="setup-cards-row">
+        <button type="button" class="setup-arrow" id="setupPrev" aria-label="Poprzednie reprezentacje">‹</button>
+        <div class="setup-cards" id="setupCards" aria-label="Karty reprezentacji"></div>
+        <button type="button" class="setup-arrow" id="setupNext" aria-label="Następne reprezentacje">›</button>
+      </div>
+    </div>
+    <section class="setup-waiting hidden" id="setupWaiting" aria-live="polite">
+      <img id="waitingImage" alt="">
+      <div><h2 id="waitingCountry"></h2><p id="waitingOpponent">Oczekiwanie na drugiego gracza…</p><p id="waitingDetail"></p></div>
+    </section>
+    <p class="setup-status" id="setupStatus" aria-live="polite">Wybierz kartę swojej reprezentacji.</p>
+    <footer class="setup-actions">
+      <button type="button" class="metal-button" id="setupBack">WRÓĆ</button>
+      <button type="button" class="metal-button metal-green" id="setupConfirm" disabled>ZATWIERDŹ</button>
+    </footer>
   </main>
 
   <main id="game" class="game hidden">

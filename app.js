@@ -62,13 +62,38 @@ function render(next,animateDice=true){
   });
   message(diceView.rolling()&&rollNotice?next.dice.nick+' rzuca kostką…':next.notice||'');
 }
+let currentView='lobby';
+function setView(view){
+  for(const id of ['lobby','modeScreen','setupCountry','game'])el(id).classList.toggle('hidden',id!==view);
+  currentView=view;
+}
+function applyRoomState(next,animateDice=true){
+  state=next;
+  for(const [nick,code] of [['modeNick','modeCode'],['setupNick','setupCode']]){
+    el(nick).textContent=next.nick;el(code).textContent=next.code;
+  }
+  if(next.readyToPlay){
+    const wasGame=currentView==='game';
+    setView('game');render(next,wasGame&&animateDice);
+    return;
+  }
+  if(currentView==='game'){if(countryPicker.open)countryPicker.close();if(el('league').open)el('league').close();diceView.reset();}
+  const own=next.players[next.slot];
+  if(own?.teamReady){
+    session.step='country';remember();setView('setupCountry');renderSetup();
+  }else if(session.step==='country'){
+    setView('setupCountry');renderSetup();
+  }else{
+    setView('modeScreen');
+  }
+}
 function openGame(newState,fromGesture=false){
-  el('lobby').classList.add('hidden');el('game').classList.remove('hidden');render(newState,false);
+  applyRoomState(newState,false);
   window.GameOrientation?.enter(fromGesture);
 }
 window.addEventListener('storage',async event=>{
   if(!session||!store||event.key!==store.roomKey(session.code))return;
-  try{render(await api('state',session));}
+  try{applyRoomState(await api('state',session));}
   catch(e){goLobby(e.message);}
 });
 function goLobby(text=''){
@@ -77,14 +102,14 @@ function goLobby(text=''){
   window.GameOrientation?.leave();
   diceView.reset();
   session=null;state=null;busy=false;remember();
-  el('game').classList.add('hidden');el('lobby').classList.remove('hidden');message(text,true);
+  resetSetup();el('modeInfo').classList.add('hidden');setView('lobby');message(text,true);
 }
 async function start(action){
   if(busy)return;
   busy=true;el('create').disabled=true;el('join').disabled=true;message('Łączenie…',true);
   try{
     const reply=await api(action,{nick:el('nick').value,code:el('code').value});
-    session={code:reply.code,token:reply.token};remember();
+    resetSetup();session={code:reply.code,token:reply.token,step:'menu'};remember();
     busy=false;openGame(reply.state,true);
   }catch(e){message(e.message,true);}
   finally{busy=false;el('create').disabled=false;el('join').disabled=false;}
@@ -92,7 +117,7 @@ async function start(action){
 async function act(action,data={}){
   if(busy||!session)return false;
   busy=true;el('draw').disabled=true;el('roll').disabled=true;
-  try{const response=await api(action,{...session,...data});busy=false;render(response);return true;}
+  try{const response=await api(action,{...session,...data});busy=false;applyRoomState(response);return true;}
   catch(e){message(e.message);return false;}
   finally{busy=false;if(state){el('draw').disabled=state.hand.length===5;el('roll').disabled=false;}}
 }
@@ -101,6 +126,123 @@ const countryPicker=el('countryPicker');
 const countrySearch=el('countrySearch'),countryContinent=el('countryContinent'),countryGrid=el('countryGrid');
 const countryList=[...CountryCatalog.list].sort((a,b)=>a.name.localeCompare(b.name,'pl'));
 const normalizeCountry=text=>text.toLocaleLowerCase('pl').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');
+// Ekran wyboru rozgrywki i niezależny wybór własnej reprezentacji.
+const setupTabs=el('setupContinentTabs'),setupSearch=el('setupSearch');
+const continentTabs=[
+  ['Europa','EUROPA'],['Afryka','AFRYKA'],['Azja','AZJA'],
+  ['Ameryka Północna','AMERYKA PŁN.'],['Ameryka Południowa','AMERYKA PŁD.'],['Oceania','OCEANIA']
+];
+const PAGE_SIZE=5;
+let selectedTeam=null,setupContinent='Europa',setupPage=0;
+function resetSetup(){
+  selectedTeam=null;setupContinent='Europa';setupPage=0;setupSearch.value='';
+}
+for(const [continent,label] of continentTabs){
+  const button=document.createElement('button');button.type='button';button.textContent=label;button.dataset.continent=continent;
+  button.addEventListener('click',()=>{if(busy)return;setupContinent=continent;setupPage=0;setupSearch.value='';renderSetup();});
+  setupTabs.append(button);
+}
+function getSetupCountries(){
+  const q=normalizeCountry(setupSearch.value.trim());
+  // Wyszukiwanie po nazwie przeszukuje wszystkie kontynenty.
+  return countryList.filter(c=>q?normalizeCountry(c.name).includes(q):c.continent===setupContinent);
+}
+function renderSetup(){
+  if(!state)return;
+  const own=state.players[state.slot],opponent=state.players[1-state.slot];
+  const waiting=own?.teamReady===true;
+  setupTabs.classList.toggle('hidden',waiting);
+  el('setupChooseArea').classList.toggle('hidden',waiting);
+  el('setupWaiting').classList.toggle('hidden',!waiting);
+  el('setupTitle').textContent=waiting?'TWOJA REPREZENTACJA':'WYBIERZ SWOJĄ REPREZENTACJĘ';
+  el('setupBack').disabled=busy;
+  el('setupBack').textContent=waiting?'ZMIEŃ REPREZENTACJĘ':'WRÓĆ';
+  el('setupConfirm').classList.toggle('hidden',waiting);
+  el('setupConfirm').disabled=busy||!selectedTeam||waiting;
+  if(waiting){
+    const team=state.teams[state.slot];
+    el('waitingImage').src=team.image;el('waitingImage').alt=team.name;el('waitingCountry').textContent=team.name;
+    el('waitingOpponent').textContent=opponent?opponent.nick+' wybiera swoją reprezentację…':'Oczekiwanie na drugiego gracza…';
+    el('waitingDetail').textContent=opponent?'Mecz rozpocznie się automatycznie po zatwierdzeniu wyboru.':'Przekaż kod pokoju drugiemu graczowi i otwórz grę w drugiej karcie tej samej przeglądarki.';
+    el('setupStatus').textContent='Twój wybór został zatwierdzony.';
+    return;
+  }
+  for(const button of setupTabs.querySelectorAll('button')){
+    button.setAttribute('aria-pressed',String(!setupSearch.value.trim()&&button.dataset.continent===setupContinent));
+    button.disabled=busy;
+  }
+  const countries=getSetupCountries();
+  const pages=Math.max(1,Math.ceil(countries.length/PAGE_SIZE));
+  setupPage=Math.min(Math.max(0,setupPage),pages-1);
+  const items=countries.slice(setupPage*PAGE_SIZE,(setupPage+1)*PAGE_SIZE);
+  const frag=document.createDocumentFragment();
+  for(const country of items){
+    const button=document.createElement('button');button.type='button';button.className='setup-country-card';
+    button.setAttribute('aria-label',country.name);button.setAttribute('aria-pressed',String(selectedTeam===country.id));
+    button.dataset.teamId=country.id;button.disabled=busy;
+    const img=document.createElement('img');img.src=country.image;img.alt=country.name;img.draggable=false;
+    button.append(img);frag.append(button);
+  }
+  if(!items.length){const empty=document.createElement('p');empty.className='setup-empty';empty.textContent='Nie znaleziono reprezentacji.';frag.append(empty);}
+  el('setupCards').replaceChildren(frag);
+  el('setupPageInfo').textContent=countries.length?('Strona '+(setupPage+1)+' z '+pages+' · '+countries.length+' reprezentacji'):'0 reprezentacji';
+  el('setupPrev').disabled=busy||setupPage===0;
+  el('setupNext').disabled=busy||setupPage>=pages-1;
+  el('setupStatus').textContent=selectedTeam?'Wybrano: '+CountryCatalog.get(selectedTeam).name:'Wybierz kartę swojej reprezentacji.';
+}
+function openSetup(){
+  if(!session||!state||busy)return;
+  resetSetup();session.step='country';remember();setView('setupCountry');renderSetup();
+}
+async function setupAct(action,data={}){
+  if(busy||!session)return;
+  busy=true;renderSetup();
+  try{
+    const reply=await api(action,{...session,...data});busy=false;
+    applyRoomState(reply,false);
+  }catch(e){
+    busy=false;
+    try{applyRoomState(await api('state',session),false);}catch{}
+    el('setupStatus').textContent=e.message;
+  }finally{busy=false;}
+}
+el('modeSingle').addEventListener('click',openSetup);
+function comingSoon(name){
+  el('modeInfoTitle').textContent=name;el('modeInfo').classList.remove('hidden');el('modeInfoClose').focus();
+}
+el('modeNations').addEventListener('click',()=>comingSoon('Liga Narodów'));
+el('modeWorld').addEventListener('click',()=>comingSoon('Mundial'));
+el('modeInfoClose').addEventListener('click',()=>el('modeInfo').classList.add('hidden'));
+setupSearch.addEventListener('input',()=>{setupPage=0;renderSetup();});
+el('setupPrev').addEventListener('click',()=>{if(setupPage>0){setupPage--;renderSetup();}});
+el('setupNext').addEventListener('click',()=>{setupPage++;renderSetup();});
+el('setupCards').addEventListener('click',event=>{
+  const button=event.target.closest('button[data-team-id]');
+  if(!button||busy)return;
+  selectedTeam=button.dataset.teamId;renderSetup();
+  el('setupCards').querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+});
+el('setupConfirm').addEventListener('click',()=>{if(selectedTeam)void setupAct('confirmTeam',{teamId:selectedTeam});});
+el('setupBack').addEventListener('click',()=>{
+  if(busy||!state)return;
+  if(state.players[state.slot]?.teamReady){
+    selectedTeam=state.teams[state.slot].id;setupContinent=state.teams[state.slot].continent;setupSearch.value='';
+    const items=getSetupCountries();setupPage=Math.max(0,Math.floor(items.findIndex(c=>c.id===selectedTeam)/PAGE_SIZE));
+    void setupAct('cancelTeam');
+  }else{session.step='menu';remember();setView('modeScreen');}
+});
+async function leaveSetup(){
+  if(busy||!confirm('Opuścić pokój?'))return;
+  try{if(session)await api('leave',session);goLobby();}catch(e){if(state)el('setupStatus').textContent=e.message;}
+}
+for(const id of ['modeExit','setupExit'])el(id).addEventListener('click',leaveSetup);
+for(const id of ['modeRoom','setupRoom'])el(id).addEventListener('click',async()=>{
+  if(!session)return;
+  try{await navigator.clipboard.writeText(session.code);
+    const button=el(id),code=button.querySelector('strong');
+    code.textContent=session.code+' ✓';setTimeout(()=>{if(session)code.textContent=session.code;},1500);
+  }catch{prompt('Kod pokoju:',session.code);}
+});
 for(const continent of CountryCatalog.continents){
   const option=document.createElement('option');option.value=continent;option.textContent=continent;countryContinent.append(option);
 }

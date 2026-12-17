@@ -1,15 +1,15 @@
 'use strict';
 // Use a scope-specific cache name to avoid interfering with other GitHub Pages apps.
-importScripts('./countries.js?v=1017','./match-cards.js?v=1017');
-const VERSION='1017';
+importScripts('./countries.js?v=1018','./match-cards.js?v=1018');
+const VERSION='1018';
 const SCOPE=self.registration.scope;
 const PREFIX='pgk-pwa:'+SCOPE+':';
 const CACHE=PREFIX+VERSION;
 const FILES=[
-  './','./index.html','./countries.js?v=1017','./match-cards.js?v=1017','./style.css?v=1017','./app.js?v=1017','./orientation.js?v=1017','./dice.js?v=1017','./local-game.js?v=1017','./pwa.js',
+  './','./index.html','./countries.js?v=1018','./match-cards.js?v=1018','./style.css?v=1018','./app.js?v=1018','./orientation.js?v=1018','./dice.js?v=1018','./local-game.js?v=1018','./pwa.js',
   './manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png',
   './icons/icon-maskable-512.png','./icons/favicon.png',
-  './assets/boisko.webp',
+  './assets/boisko.webp','./assets/menu-rozgrywek.webp','./assets/stadion-start.webp',
   './assets/tlo-karty.webp','./assets/tlo-karty-pion.webp',
   ...MatchCardCatalog.list.map(card=>card.image)
 ];
