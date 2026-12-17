@@ -10,7 +10,7 @@ const storageKey='pilkarska-gra-local-session-v1002:'+location.pathname.replace(
 async function api(action,data={}){
   if(!store){
     if(!artworkCheck)artworkCheck=MatchCardCatalog.availableTypes();
-    const available=(await artworkCheck).filter(type=>!failedArtwork.has(type));
+    const available=await artworkCheck;
     try{
       if(!store)store=GameStore.createStore(localStorage,random,'pgk-local-v1002:'+location.pathname.replace(/index\.html$/,'')+':',available);
     }catch(error){artworkCheck=null;throw error;}
@@ -22,9 +22,10 @@ async function api(action,data={}){
 }
 function message(text,lobby=false){el(lobby?'lobbyStatus':'gameNotice').textContent=text;}
 function repairArtwork(type){
-  if(!session||failedArtwork.has(type))return;
+  if(!session)return;
+  if(failedArtwork.has(type)){message('Nie udało się wczytać grafiki karty. Otwórz grę ponownie online.');return;}
   failedArtwork.add(type);
-  store=null;
+  store=null;artworkCheck=null;
   const token=session.token;
   const restore=async()=>{
     repairTimer=null;
@@ -49,7 +50,7 @@ function clearComputerTimer(){
 }
 function updateGameButtons(){
   if(!state)return;
-  el('draw').disabled=busy||state.hand.length===5;
+  el('draw').disabled=busy||state.hand.length===5||state.deckCount===0;
   el('roll').disabled=busy||(computerOpponent()&&(state.pendingComputerRoll!=null||diceView.rolling()));
 }
 function planComputerRoll(delay=1800){
@@ -98,7 +99,7 @@ function render(next,animateDice=true){
     const card=next.hand[i];
     if(card){
       const artwork=MatchCardCatalog.get(card.type);
-      if(artwork&&!failedArtwork.has(card.type)){
+      if(artwork){
         slot.classList.add('filled','graphic');
         const image=document.createElement('img');image.className='hand-card-art';image.alt=artwork.name;
         image.draggable=false;
@@ -107,13 +108,13 @@ function render(next,animateDice=true){
           if(!slot.isConnected)return;
           slot.classList.remove('graphic');
           slot.replaceChildren();
-          slot.textContent='Wymiana karty…';
+          slot.textContent='Wczytywanie grafiki…';
           repairArtwork(card.type);
         },{once:true});
         if(window.CardPalette)window.CardPalette.setImage(image,artwork);
         else image.src=artwork.image;
       }else{
-        slot.textContent='Wymiana karty…';
+        slot.textContent='Wczytywanie grafiki…';
         repairArtwork(card.type);
       }
     }
@@ -171,7 +172,7 @@ function goLobby(text=''){
   window.GameOrientation?.leave();
   clearComputerTimer();diceView.reset();
   if(repairTimer!==null){clearTimeout(repairTimer);repairTimer=null;}
-  session=null;state=null;busy=false;remember();
+  session=null;state=null;busy=false;failedArtwork.clear();remember();
   resetSetup();el('modeInfo').classList.add('hidden');setView('lobby');message(text,true);
 }
 async function start(action){

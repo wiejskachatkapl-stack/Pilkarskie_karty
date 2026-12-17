@@ -1,4 +1,4 @@
-PIŁKARSKA GRA KARCIANA — v1025 GITHUB
+PIŁKARSKA GRA KARCIANA — v1026 GITHUB
 Wersja statyczna do testów bez serwera i bez Firebase.
 
 1. Wypakuj ZIP. Wszystkie pliki oraz folder assets umieść w głównym
@@ -6,6 +6,31 @@ Wersja statyczna do testów bez serwera i bez Firebase.
 2. W ustawieniach repozytorium w zakładce Pages wybierz źródło publikacji
    z gałęzi (np. main) i właściwy katalog, a następnie zapisz.
 3. Po opublikowaniu otwórz adres GitHub Pages.
+
+AKTUALIZACJA v1026 — TALIA 40 KART
+- Rozpiska sumuje się do 40 fizycznych kart: 11 ataku, 14 obrony,
+  15 funkcyjnych. W talii jest 26 różnych grafik, każda w podanej liczbie kopii.
+- ATAK: 1× +3, 6× +2, 4× +1. OBRONA: 8× +2, 6× +1.
+- FUNKCYJNE: 3× spalony, 2× rzut rożny, 2× kontra, 1× kontratak,
+  2× faul, 1× faul/symulant, 3× rzut wolny, 1× rzut karny.
+- Kolory i nazwy dotychczasowych kart zachowano, dodano osobną grafikę
+  RZUT WOLNY. Wyłączono +3 OBRONA i ogólną +2 ATAK, bo nowa rozpiska
+  nie przewiduje +3 obrony, a sześć +2 ataku zapewniają nazwane karty.
+- Każdy fizyczny egzemplarz ma własny ID, także przy identycznej grafice.
+  Wspólna talia jest tasowana losowo. Każdy uczestnik otrzymuje po 5 kart,
+  więc po rozdaniu obu graczom pozostaje 30 kart do dobierania.
+- Wykorzystano po 2 egzemplarze akcji sam na sam, podania, zwodu,
+  podwojonego krycia, przejęcia piłki, parady bramkarza i wślizgu obrońcy.
+  Pozostałe wartości punktowe uzupełniają pojedyncze grafiki odpowiednich
+  kategorii, w tym +1 i +2 OBRONA.
+- W paczce komplet wszystkich 26 aktywnych grafik, aby uniknąć braków
+  na GitHubie. Jeżeli choć jedna grafika nie jest dostępna, gra podaje
+  informację o braku zamiast zmniejszać ustaloną talię.
+- Starszy pokój automatycznie otrzymuje nowy skład talii bez zmiany wyniku
+  i reprezentacji; dozwolone karty są zachowywane w miarę limitów.
+- NIE zastosowano opisanych zasad, punktacji ani efektów kart.
+- Wypakuj do aktualnej gry v1025, nadpisz pliki z zachowaniem ścieżek
+  i otwórz ponownie grę online. Wersja przy logowaniu: v1026.
 
 AKTUALIZACJA v1025 — OKRĄGŁE KOŁO ŚRODKOWE
 - Wypakuj paczkę do katalogu aktualnej gry v1024 i nadpisz pliki.

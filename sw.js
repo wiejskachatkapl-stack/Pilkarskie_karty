@@ -1,12 +1,12 @@
 'use strict';
 // Use a scope-specific cache name to avoid interfering with other GitHub Pages apps.
-importScripts('./countries.js?v=1025','./match-cards.js?v=1025');
-const VERSION='1025';
+importScripts('./countries.js?v=1026','./match-cards.js?v=1026');
+const VERSION='1026';
 const SCOPE=self.registration.scope;
 const PREFIX='pgk-pwa:'+SCOPE+':';
 const CACHE=PREFIX+VERSION;
 const FILES=[
-  './','./index.html','./countries.js?v=1025','./match-cards.js?v=1025','./card-palette.js?v=1025','./style.css?v=1025','./app.js?v=1025','./orientation.js?v=1025','./dice.js?v=1025','./local-game.js?v=1025','./pwa.js',
+  './','./index.html','./countries.js?v=1026','./match-cards.js?v=1026','./card-palette.js?v=1026','./style.css?v=1026','./app.js?v=1026','./orientation.js?v=1026','./dice.js?v=1026','./local-game.js?v=1026','./pwa.js',
   './manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png',
   './icons/icon-maskable-512.png','./icons/favicon.png',
   './assets/boisko-podklad.webp?v=1025','./assets/menu-rozgrywek.webp','./assets/stadion-start.webp',
@@ -17,7 +17,7 @@ self.addEventListener('install',event=>{
     const cache=await caches.open(CACHE);
     await cache.addAll(FILES.map(file=>new Request(new URL(file,SCOPE),{cache:'reload'})));
     // Nie blokujemy aktualizacji PWA, gdy na serwerze brakuje pojedynczej karty.
-    // Sama gra dopuszcza do losowania wyłącznie grafiki, które można wczytać.
+    // Gra sprawdza komplet grafik i wymaga pełnej talii 40 kart.
     const matchImages=MatchCardCatalog.list.map(card=>card.image);
     for(let i=0;i<matchImages.length;i+=6){
       await Promise.allSettled(matchImages.slice(i,i+6).map(file=>cache.add(new Request(new URL(file,SCOPE),{cache:'reload'}))));
