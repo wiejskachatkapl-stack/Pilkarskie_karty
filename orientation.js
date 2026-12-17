@@ -95,7 +95,7 @@
       const on=full();
       button.textContent=on?'↙':'⛶';
       button.setAttribute('aria-pressed',String(on));
-      button.setAttribute('aria-label',on?'Wyłącz pełny ekran':'Włącz pełny ekran');
+      button.setAttribute('aria-label',on?tr('Wyłącz pełny ekran'):tr('Włącz pełny ekran'));
       button.title=button.getAttribute('aria-label');
     }
   }
@@ -112,7 +112,7 @@
         await request.call(doc.documentElement);
         if(active){locked=false;void ensure(false);}
       }
-    }catch{root.alert('Pełny ekran jest niedostępny w tej przeglądarce. Na telefonie możesz zainstalować Mundial jako aplikację. Na komputerze spróbuj F11.');}
+    }catch{root.alert(tr('Pełny ekran jest niedostępny w tej przeglądarce. Na telefonie możesz zainstalować Mundial jako aplikację. Na komputerze spróbuj F11.'));}
     updateButtons();
   }
   for(const button of doc.querySelectorAll('.fullscreen-toggle'))button.addEventListener('click',()=>void toggle());

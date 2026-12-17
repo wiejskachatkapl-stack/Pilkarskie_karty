@@ -23,14 +23,14 @@
       try{
         await prompt.prompt();
         const choice=await prompt.userChoice;
-        if(choice.outcome==='dismissed')status('Instalację możesz ponowić w menu przeglądarki.');
-      }catch{status('Otwórz menu Chrome i wybierz opcję instalacji aplikacji.');}
+        if(choice.outcome==='dismissed')status(tr('Instalację możesz ponowić w menu przeglądarki.'));
+      }catch{status(tr('Otwórz menu Chrome i wybierz opcję instalacji aplikacji.'));}
     }else{
-      status('W Chrome otwórz menu ⋮ i wybierz „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”.');
+      status(tr('W Chrome otwórz menu ⋮ i wybierz „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”.'));
     }
     showButton();
   });
-  window.addEventListener('appinstalled',()=>{deferredPrompt=null;install.hidden=true;status('Aplikacja została zainstalowana.');});
+  window.addEventListener('appinstalled',()=>{deferredPrompt=null;install.hidden=true;status(tr('Aplikacja została zainstalowana.'));});
   window.matchMedia('(display-mode: standalone)').addEventListener?.('change',showButton);
   showButton();
 })();

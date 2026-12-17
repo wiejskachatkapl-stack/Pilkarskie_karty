@@ -35,13 +35,13 @@
         if(generation!==token)return;
         animation=null;isRolling=false;badge.classList.remove('rolling');
         caption.textContent=dice.nick+' · '+dice.value;
-        caption.setAttribute('aria-label',dice.nick+' wyrzucił '+dice.value+' oczek');
+        caption.setAttribute('aria-label',tr(dice.nick)+(lang==='en'?' rolled ':' wyrzucił ')+dice.value+(lang==='en'?'':' oczek'));
         onSettled();
       };
       if(!animate||reduceMotion()||typeof cube.animate!=='function'){finish();return;}
       isRolling=true;badge.classList.add('rolling');
       caption.textContent=dice.nick+' · …';
-      caption.setAttribute('aria-label',dice.nick+' rzuca kostką');
+      caption.setAttribute('aria-label',tr(dice.nick)+(lang==='en'?' is rolling the dice':' rzuca kostką'));
       try{
         // Pełne obroty wokół trzech osi, a końcowa orientacja odpowiada
         // dokładnie wynikowi z pokoju, a nie osobnemu losowaniu animacji.

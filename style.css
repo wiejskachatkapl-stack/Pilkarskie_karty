@@ -404,3 +404,5 @@ dialog table{width:100%;border-collapse:collapse;margin:15px 0}dialog td,dialog 
 html:fullscreen,html:-webkit-full-screen{width:100%;height:100%;background:#071015}
 
 
+
+.language-choice{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:5;display:flex;gap:6px}.language-choice button{background:#102027e8;color:white;border:1px solid #a4b4ba;border-radius:7px;padding:7px 10px;font-weight:bold;font-size:13px}.language-choice button[aria-pressed=true]{border-color:#b9ff85;box-shadow:0 0 0 1px #b9ff85}html[lang=en] .mode-hit::after{content:attr(data-english);position:absolute;left:4%;right:4%;top:7%;padding:5% 1%;background:#102027f5;border:1px solid var(--mode-glow);border-radius:8px;color:white;font-size:clamp(12px,2.4cqw,32px);font-weight:900;text-transform:uppercase}.english-country-label,.english-card-label{position:absolute;bottom:2px;left:2px;right:2px;background:#102027ed;color:white;text-align:center;padding:3px;font-size:clamp(8px,1.1vw,14px);font-weight:bold;line-height:1.1;border-radius:4px}.slot{position:relative}

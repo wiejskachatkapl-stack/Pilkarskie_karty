@@ -20,10 +20,10 @@ async function api(action,data={}){
   if(navigator.locks?.request) return navigator.locks.request('pgk-local-v1002:'+location.pathname.replace(/index\.html$/,''),operation);
   return operation();
 }
-function message(text,lobby=false){el(lobby?'lobbyStatus':'gameNotice').textContent=text;}
+function message(text,lobby=false){el(lobby?'lobbyStatus':'gameNotice').textContent=translatedNotice(text);}
 function repairArtwork(type){
   if(!session)return;
-  if(failedArtwork.has(type)){message('Nie udało się wczytać grafiki karty. Otwórz grę ponownie online.');return;}
+  if(failedArtwork.has(type)){message(tr('Nie udało się wczytać grafiki karty. Otwórz grę ponownie online.'));return;}
   failedArtwork.add(type);
   store=null;artworkCheck=null;
   const token=session.token;
@@ -71,8 +71,8 @@ function planComputerRoll(delay=1800){
 function settledNotice(next,rollNotice){
   if(!rollNotice||!computerOpponent(next))return next.notice||'';
   const player=next.lastRolls?.[next.slot],bot=next.lastRolls?.[1-next.slot];
-  if(player!=null&&bot!=null)return 'Twój rzut: '+player+'  ·  Komputer: '+bot;
-  if(player!=null&&next.pendingComputerRoll!=null)return 'Twój rzut: '+player+'  ·  Komputer przygotowuje się do rzutu…';
+  if(player!=null&&bot!=null)return (lang==='en'?'Your roll: ':'Twój rzut: ')+player+(lang==='en'?'  ·  Computer: ':'  ·  Komputer: ')+bot;
+  if(player!=null&&next.pendingComputerRoll!=null)return (lang==='en'?'Your roll: ':'Twój rzut: ')+player+(lang==='en'?'  ·  Computer is preparing to roll…':'  ·  Komputer przygotowuje się do rzutu…');
   return next.notice||'';
 }
 function render(next,animateDice=true){
@@ -80,17 +80,17 @@ function render(next,animateDice=true){
   el('playerNick').textContent=next.nick;
   el('roomCode').textContent=next.code;
   for(let i=0;i<2;i++){
-    el('nick'+i).textContent=next.players[i]?(next.players[i].nick+(i===next.slot?' (Ty)':'')):'Oczekiwanie…';
+    el('nick'+i).textContent=next.players[i]?((next.players[i].isComputer?tr('Komputer'):next.players[i].nick)+(i===next.slot?tr(' (Ty)'):'')):tr('Oczekiwanie…');
     el('score'+i).textContent=next.score[i];
     const country=next.teams[i];
     const image=el('teamImage'+i),button=el('teamButton'+i),change=el('teamChange'+i);
     if(image.getAttribute('src')!==country.image)image.src=country.image;
-    image.alt=country.name;
+    image.alt=countryName(country);
     const own=i===next.slot;
-    button.disabled=!own;button.title=own?'Zmień reprezentację: '+country.name:country.name;
+    button.disabled=!own;button.title=own?(lang==='en'?'Change team: ':'Zmień reprezentację: ')+countryName(country):countryName(country);
     button.setAttribute('aria-label',button.title);
     change.classList.toggle('hidden',!own);
-    el('leagueTeam'+i).textContent=country.name;
+    el('leagueTeam'+i).textContent=countryName(country);
   }
   el('deckCount').textContent=Number.isInteger(next.deckCount)?String(next.deckCount):'—';
   el('hand').replaceChildren();
@@ -101,20 +101,20 @@ function render(next,animateDice=true){
       const artwork=MatchCardCatalog.get(card.type);
       if(artwork){
         slot.classList.add('filled','graphic');
-        const image=document.createElement('img');image.className='hand-card-art';image.alt=artwork.name;
+        const image=document.createElement('img');image.className='hand-card-art';image.alt=tr(artwork.name);image.title=tr(artwork.name);
         image.draggable=false;
-        slot.append(image);
+        slot.append(image);if(lang==='en'){const label=document.createElement('span');label.className='english-card-label';label.textContent=tr(artwork.name);slot.append(label);}
         image.addEventListener('error',()=>{
           if(!slot.isConnected)return;
           slot.classList.remove('graphic');
           slot.replaceChildren();
-          slot.textContent='Wczytywanie grafiki…';
+          slot.textContent=tr('Wczytywanie grafiki…');
           repairArtwork(card.type);
         },{once:true});
         if(window.CardPalette)window.CardPalette.setImage(image,artwork);
         else image.src=artwork.image;
       }else{
-        slot.textContent='Wczytywanie grafiki…';
+        slot.textContent=tr('Wczytywanie grafiki…');
         repairArtwork(card.type);
       }
     }
@@ -177,7 +177,7 @@ function goLobby(text=''){
 }
 async function start(action){
   if(busy)return;
-  busy=true;el('create').disabled=true;el('join').disabled=true;message('Sprawdzam dostępność grafik kart…',true);
+  busy=true;el('create').disabled=true;el('join').disabled=true;message(tr('Sprawdzam dostępność grafik kart…'),true);
   try{
     const reply=await api(action,{nick:el('nick').value,code:el('code').value});
     resetSetup();session={code:reply.code,token:reply.token,step:'menu'};remember();
@@ -195,13 +195,13 @@ async function act(action,data={}){
 // Wybór kraju nie zmienia kart akcji, wyniku ani stanu piłki.
 const countryPicker=el('countryPicker');
 const countrySearch=el('countrySearch'),countryContinent=el('countryContinent'),countryGrid=el('countryGrid');
-const countryList=[...CountryCatalog.list].sort((a,b)=>a.name.localeCompare(b.name,'pl'));
+const countryList=[...CountryCatalog.list].sort((a,b)=>countryName(a).localeCompare(countryName(b),lang));
 const normalizeCountry=text=>text.toLocaleLowerCase('pl').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');
 // Ekran wyboru rozgrywki i niezależny wybór własnej reprezentacji.
 const setupTabs=el('setupContinentTabs'),setupSearch=el('setupSearch');
 const continentTabs=[
-  ['Europa','EUROPA'],['Afryka','AFRYKA'],['Azja','AZJA'],
-  ['Ameryka Północna','AMERYKA PŁN.'],['Ameryka Południowa','AMERYKA PŁD.'],['Oceania','OCEANIA']
+  ['Europa',tr('EUROPA')],['Afryka',tr('AFRYKA')],['Azja',tr('AZJA')],
+  ['Ameryka Północna',tr('AMERYKA PŁN.')],['Ameryka Południowa',tr('AMERYKA PŁD.')],['Oceania',tr('OCEANIA')]
 ];
 const PAGE_SIZE=5;
 let selectedTeam=null,setupContinent='Europa',setupPage=0,opponentMode='computer';
@@ -209,14 +209,14 @@ function resetSetup(){
   selectedTeam=null;setupContinent='Europa';setupPage=0;setupSearch.value='';opponentMode='computer';
 }
 for(const [continent,label] of continentTabs){
-  const button=document.createElement('button');button.type='button';button.textContent=label;button.dataset.continent=continent;
+  const button=document.createElement('button');button.type='button';button.textContent=tr(label);button.dataset.continent=continent;
   button.addEventListener('click',()=>{if(busy)return;setupContinent=continent;setupPage=0;setupSearch.value='';renderSetup();});
   setupTabs.append(button);
 }
 function getSetupCountries(){
   const q=normalizeCountry(setupSearch.value.trim());
   // Wyszukiwanie po nazwie przeszukuje wszystkie kontynenty.
-  return countryList.filter(c=>q?normalizeCountry(c.name).includes(q):c.continent===setupContinent);
+  return countryList.filter(c=>q?(normalizeCountry(c.name).includes(q)||normalizeCountry(countryName(c)).includes(q)):c.continent===setupContinent);
 }
 function renderSetup(){
   if(!state)return;
@@ -232,17 +232,17 @@ function renderSetup(){
   setupTabs.classList.toggle('hidden',waiting);
   el('setupChooseArea').classList.toggle('hidden',waiting);
   el('setupWaiting').classList.toggle('hidden',!waiting);
-  el('setupTitle').textContent=waiting?'TWOJA REPREZENTACJA':'WYBIERZ SWOJĄ REPREZENTACJĘ';
+  el('setupTitle').textContent=waiting?tr('TWOJA REPREZENTACJA'):tr('WYBIERZ SWOJĄ REPREZENTACJĘ');
   el('setupBack').disabled=busy;
-  el('setupBack').textContent=waiting?'ZMIEŃ REPREZENTACJĘ':'WRÓĆ';
+  el('setupBack').textContent=waiting?tr('ZMIEŃ REPREZENTACJĘ'):tr('WRÓĆ');
   el('setupConfirm').classList.toggle('hidden',waiting);
   el('setupConfirm').disabled=busy||!selectedTeam||waiting;
   if(waiting){
     const team=state.teams[state.slot];
-    el('waitingImage').src=team.image;el('waitingImage').alt=team.name;el('waitingCountry').textContent=team.name;
-    el('waitingOpponent').textContent=opponent?opponent.nick+' wybiera swoją reprezentację…':'Oczekiwanie na drugiego gracza…';
-    el('waitingDetail').textContent=opponent?'Mecz rozpocznie się automatycznie po zatwierdzeniu wyboru.':'Przekaż kod pokoju drugiemu graczowi i otwórz grę w drugiej karcie tej samej przeglądarki.';
-    el('setupStatus').textContent='Twój wybór został zatwierdzony.';
+    el('waitingImage').src=team.image;el('waitingImage').alt=countryName(team);el('waitingCountry').textContent=countryName(team);
+    el('waitingOpponent').textContent=opponent?opponent.nick+(lang==='en'?' is choosing a team…':' wybiera swoją reprezentację…'):tr('Oczekiwanie na drugiego gracza…');
+    el('waitingDetail').textContent=opponent?tr('Mecz rozpocznie się automatycznie po zatwierdzeniu wyboru.'):tr('Przekaż kod pokoju drugiemu graczowi i otwórz grę w drugiej karcie tej samej przeglądarki.');
+    el('setupStatus').textContent=tr('Twój wybór został zatwierdzony.');
     return;
   }
   for(const button of setupTabs.querySelectorAll('button')){
@@ -256,17 +256,17 @@ function renderSetup(){
   const frag=document.createDocumentFragment();
   for(const country of items){
     const button=document.createElement('button');button.type='button';button.className='setup-country-card';
-    button.setAttribute('aria-label',country.name);button.setAttribute('aria-pressed',String(selectedTeam===country.id));
+    button.setAttribute('aria-label',countryName(country));button.setAttribute('aria-pressed',String(selectedTeam===country.id));
     button.dataset.teamId=country.id;button.disabled=busy;
-    const img=document.createElement('img');img.src=country.image;img.alt=country.name;img.draggable=false;
-    button.append(img);frag.append(button);
+    const img=document.createElement('img');img.src=country.image;img.alt=countryName(country);img.draggable=false;
+    button.append(img);if(lang==='en'){const label=document.createElement('span');label.className='english-country-label';label.textContent=countryName(country);button.append(label);}frag.append(button);
   }
-  if(!items.length){const empty=document.createElement('p');empty.className='setup-empty';empty.textContent='Nie znaleziono reprezentacji.';frag.append(empty);}
+  if(!items.length){const empty=document.createElement('p');empty.className='setup-empty';empty.textContent=tr('Nie znaleziono reprezentacji.');frag.append(empty);}
   el('setupCards').replaceChildren(frag);
-  el('setupPageInfo').textContent=countries.length?('Strona '+(setupPage+1)+' z '+pages+' · '+countries.length+' reprezentacji'):'0 reprezentacji';
+  el('setupPageInfo').textContent=countries.length?((lang==='en'?'Page ':'Strona ')+(setupPage+1)+(lang==='en'?' of ':' z ')+pages+' · '+countries.length+(lang==='en'?' teams':' reprezentacji')):tr('0 reprezentacji');
   el('setupPrev').disabled=busy||setupPage===0;
   el('setupNext').disabled=busy||setupPage>=pages-1;
-  el('setupStatus').textContent=selectedTeam?'Wybrano: '+CountryCatalog.get(selectedTeam).name:'Wybierz kartę swojej reprezentacji.';
+  el('setupStatus').textContent=selectedTeam?(lang==='en'?'Selected: ':'Wybrano: ')+countryName(CountryCatalog.get(selectedTeam)):tr('Wybierz kartę swojej reprezentacji.');
 }
 function openSetup(){
   if(!session||!state||busy)return;
@@ -281,15 +281,15 @@ async function setupAct(action,data={}){
   }catch(e){
     busy=false;
     try{applyRoomState(await api('state',session),false);}catch{}
-    el('setupStatus').textContent=e.message;
+    el('setupStatus').textContent=translatedNotice(e.message);
   }finally{busy=false;}
 }
 el('modeSingle').addEventListener('click',openSetup);
 function comingSoon(name){
   el('modeInfoTitle').textContent=name;el('modeInfo').classList.remove('hidden');el('modeInfoClose').focus();
 }
-el('modeNations').addEventListener('click',()=>comingSoon('Liga Narodów'));
-el('modeWorld').addEventListener('click',()=>comingSoon('Mundial'));
+el('modeNations').addEventListener('click',()=>comingSoon(tr('Liga Narodów')));
+el('modeWorld').addEventListener('click',()=>comingSoon(lang==='en'?'World Cup':'Mundial'));
 el('modeInfoClose').addEventListener('click',()=>el('modeInfo').classList.add('hidden'));
 setupSearch.addEventListener('input',()=>{setupPage=0;renderSetup();});
 el('setupPrev').addEventListener('click',()=>{if(setupPage>0){setupPage--;renderSetup();}});
@@ -315,8 +315,8 @@ el('setupBack').addEventListener('click',()=>{
   }else{session.step='menu';remember();setView('modeScreen');}
 });
 async function leaveSetup(){
-  if(busy||!confirm('Opuścić pokój?'))return;
-  try{if(session)await api('leave',session);goLobby();}catch(e){if(state)el('setupStatus').textContent=e.message;}
+  if(busy||!confirm(tr('Opuścić pokój?')))return;
+  try{if(session)await api('leave',session);goLobby();}catch(e){if(state)el('setupStatus').textContent=translatedNotice(e.message);}
 }
 for(const id of ['modeExit','setupExit'])el(id).addEventListener('click',leaveSetup);
 for(const id of ['modeRoom','setupRoom'])el(id).addEventListener('click',async()=>{
@@ -324,27 +324,27 @@ for(const id of ['modeRoom','setupRoom'])el(id).addEventListener('click',async()
   try{await navigator.clipboard.writeText(session.code);
     const button=el(id),code=button.querySelector('strong');
     code.textContent=session.code+' ✓';setTimeout(()=>{if(session)code.textContent=session.code;},1500);
-  }catch{prompt('Kod pokoju:',session.code);}
+  }catch{prompt(tr('Kod pokoju:'),session.code);}
 });
 for(const continent of CountryCatalog.continents){
-  const option=document.createElement('option');option.value=continent;option.textContent=continent;countryContinent.append(option);
+  const option=document.createElement('option');option.value=continent;option.textContent=tr(continent);countryContinent.append(option);
 }
 function filterCountries(){
   const query=normalizeCountry(countrySearch.value.trim());
   const filtered=countryList.filter(country=>(!countryContinent.value||country.continent===countryContinent.value)&&
-    (!query||normalizeCountry(country.name).includes(query)));
+    (!query||(normalizeCountry(country.name).includes(query)||normalizeCountry(countryName(country)).includes(query))));
   const selected=state?.teams[state.slot]?.id;
   const frag=document.createDocumentFragment();
   for(const country of filtered){
     const button=document.createElement('button');button.type='button';button.className='country-option';
     button.dataset.teamId=country.id;button.setAttribute('aria-pressed',String(selected===country.id));
     const img=document.createElement('img');img.src=country.image;img.alt='';img.loading='lazy';img.decoding='async';img.draggable=false;
-    const name=document.createElement('span');name.textContent=country.name;
+    const name=document.createElement('span');name.textContent=countryName(country);
     button.append(img,name);frag.append(button);
   }
   countryGrid.replaceChildren(frag);
   countryGrid.scrollTop=0;
-  el('countryCount').textContent=filtered.length?filtered.length+' / '+countryList.length+' reprezentacji':'Brak pasujących reprezentacji.';
+  el('countryCount').textContent=filtered.length?filtered.length+' / '+countryList.length+(lang==='en'?' teams':' reprezentacji'):tr('Brak pasujących reprezentacji.');
 }
 function openCountryPicker(){
   if(!state||busy||countryPicker.open)return;
@@ -365,28 +365,28 @@ countryGrid.addEventListener('click',async event=>{
   const teamId=button.dataset.teamId;
   if(state.teams[state.slot].id===teamId){countryPicker.close();return;}
   if(await act('setTeam',{teamId})){if(countryPicker.open)countryPicker.close();}
-  else if(countryPicker.open)el('countryCount').textContent='Nie udało się zmienić reprezentacji. Spróbuj ponownie.';
+  else if(countryPicker.open)el('countryCount').textContent=tr('Nie udało się zmienić reprezentacji. Spróbuj ponownie.');
 });
 el('roomForm').addEventListener('submit',e=>{e.preventDefault();start('create');});
 el('join').addEventListener('click',()=>start('join'));
 el('draw').addEventListener('click',()=>{if(!el('draw').disabled)void act('draw');});
 el('roll').addEventListener('click',()=>{if(!el('roll').disabled)void act('roll');});
 el('exit').addEventListener('click',async()=>{
-  if(busy||!confirm('Opuścić pokój?'))return;
+  if(busy||!confirm(tr('Opuścić pokój?')))return;
   busy=true;clearComputerTimer();
   try{if(session)await api('leave',session);goLobby();}catch(e){message(e.message);}
   finally{busy=false;updateGameButtons();if(session)planComputerRoll();}
 });
 el('copyRoom').addEventListener('click',async()=>{
   if(!session)return;
-  try{await navigator.clipboard.writeText(session.code);message('Skopiowano kod pokoju.');}
-  catch{prompt('Kod pokoju:',session.code);}
+  try{await navigator.clipboard.writeText(session.code);message(tr('Skopiowano kod pokoju.'));}
+  catch{prompt(tr('Kod pokoju:'),session.code);}
 });
 el('table').addEventListener('click',()=>el('league').showModal());
 el('closeLeague').addEventListener('click',()=>el('league').close());
 (async()=>{
   try{
     const stored=JSON.parse(sessionStorage.getItem(storageKey)||'null');
-    if(stored?.token&&stored?.code){message('Sprawdzam dostępność grafik kart…',true);session=stored;const old=await api('state',session);openGame(old);}
-  }catch(error){goLobby(error.message||'Poprzednia sesja wygasła.');}
+    if(stored?.token&&stored?.code){message(tr('Sprawdzam dostępność grafik kart…'),true);session=stored;const old=await api('state',session);openGame(old);}
+  }catch(error){goLobby(error.message||tr('Poprzednia sesja wygasła.'));}
 })();
