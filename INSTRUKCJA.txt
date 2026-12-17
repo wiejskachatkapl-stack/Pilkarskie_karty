@@ -1,4 +1,4 @@
-PIŁKARSKA GRA KARCIANA — v1026 GITHUB
+MUNDIAL — v1027 GITHUB
 Wersja statyczna do testów bez serwera i bez Firebase.
 
 1. Wypakuj ZIP. Wszystkie pliki oraz folder assets umieść w głównym
@@ -6,6 +6,17 @@ Wersja statyczna do testów bez serwera i bez Firebase.
 2. W ustawieniach repozytorium w zakładce Pages wybierz źródło publikacji
    z gałęzi (np. main) i właściwy katalog, a następnie zapisz.
 3. Po opublikowaniu otwórz adres GitHub Pages.
+
+AKTUALIZACJA v1027 — MUNDIAL
+- Podmień pliki z ZIP w katalogu aktualnej gry v1026, zachowując ścieżki.
+- Nowe tło strony tytułowej na komputer i telefon: napis MUNDIAL
+  oraz poprawiona czerwono-żółta chorągiewka spalonego.
+- Nazwa Mundial pojawia się też na ekranie startowym, ekranie wyboru
+  rozgrywek, w tytule przeglądarki i manifeście PWA.
+- Bez zmiany talii, grafiki kart, zasad, logowania ani stanu pokoju.
+- Po publikacji zamknij wszystkie karty/PWA i ponownie uruchom grę online.
+  Wersja przy logowaniu: v1027. Nazwa zainstalowanej aplikacji może
+  odświeżyć się z opóźnieniem, zależnie od przeglądarki.
 
 AKTUALIZACJA v1026 — TALIA 40 KART
 - Rozpiska sumuje się do 40 fizycznych kart: 11 ataku, 14 obrony,
