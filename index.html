@@ -9,14 +9,14 @@
   <link rel="icon" href="./icons/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <title>Mundial</title>
-  <link rel="stylesheet" href="./style.css?v=1028">
-  <script defer src="./countries.js?v=1028"></script>
-  <script defer src="./match-cards.js?v=1028"></script>
-  <script defer src="./card-palette.js?v=1028"></script>
-  <script defer src="./local-game.js?v=1028"></script>
-  <script defer src="./orientation.js?v=1028"></script>
-  <script defer src="./dice.js?v=1028"></script>
-  <script defer src="./app.js?v=1028"></script>
+  <link rel="stylesheet" href="./style.css?v=1029">
+  <script defer src="./countries.js?v=1029"></script>
+  <script defer src="./match-cards.js?v=1029"></script>
+  <script defer src="./card-palette.js?v=1029"></script>
+  <script defer src="./local-game.js?v=1029"></script>
+  <script defer src="./orientation.js?v=1029"></script>
+  <script defer src="./dice.js?v=1029"></script>
+  <script defer src="./app.js?v=1029"></script>
   <script defer src="./pwa.js"></script>
 </head>
 <body>
@@ -30,8 +30,8 @@
     <section class="start-hero" aria-label="Mundial">
       <h1 class="visually-hidden">Mundial</h1>
       <picture class="start-picture">
-        <source media="(max-width: 700px) and (orientation: portrait)" srcset="./assets/tlo-karty-pion.webp?v=1028">
-        <img class="start-scene" src="./assets/tlo-karty.webp?v=1028" alt="Mundial: sześć ożywionych kart rozgrywa mecz na stadionie">
+        <source media="(max-width: 700px) and (orientation: portrait)" srcset="./assets/tlo-karty-pion.webp?v=1029">
+        <img class="start-scene" src="./assets/tlo-karty.webp?v=1029" alt="Mundial: sześć ożywionych kart rozgrywa mecz na stadionie">
       </picture>
     </section>
     <section class="start-panel">
@@ -47,7 +47,7 @@
           <button id="join" type="button" class="start-button start-secondary">DOŁĄCZ DO POKOJU <span aria-hidden="true">→</span></button>
         </form>
         <button id="installApp" type="button" class="install-app" hidden>ZAINSTALUJ APLIKACJĘ <span aria-hidden="true">↓</span></button>
-        <p class="local-info">Tryb testowy — z komputerem lub z graczem w drugiej karcie. · v1028</p>
+        <p class="local-info">Tryb testowy — z komputerem lub z graczem w drugiej karcie. · v1029</p>
         <p id="lobbyStatus" class="message" aria-live="polite"></p>
       </div>
     </section>
@@ -55,13 +55,13 @@
 
   <main id="modeScreen" class="pre-match mode-screen hidden" aria-label="Wybór rozgrywki">
     <header class="setup-bar">
-      <span>Gracz: <strong id="modeNick"></strong> <small class="version-mark">v1028</small></span>
+      <span>Gracz: <strong id="modeNick"></strong> <small class="version-mark">v1029</small></span>
       <button type="button" class="setup-room" id="modeRoom">Pokój: <strong id="modeCode"></strong> · Kopiuj</button>
       <button type="button" class="fullscreen-toggle" aria-label="Włącz pełny ekran" aria-pressed="false" title="Pełny ekran">⛶</button><button type="button" class="setup-exit" id="modeExit">WYJŚCIE</button>
     </header>
     <div class="mode-art-area">
       <div class="mode-art">
-        <img src="./assets/menu-rozgrywek.webp?v=1028" alt="" draggable="false">
+        <img src="./assets/menu-rozgrywek.webp?v=1029" alt="" draggable="false">
         <h1 class="visually-hidden">Mundial — wybierz rozgrywkę</h1>
         <button type="button" class="mode-hit mode-single" id="modeSingle" aria-label="Mecz pojedynczy"><span class="visually-hidden">Mecz pojedynczy</span></button>
         <button type="button" class="mode-hit mode-nations" id="modeNations" aria-label="Liga Narodów"><span class="visually-hidden">Liga Narodów</span></button>
@@ -77,7 +77,7 @@
 
   <main id="setupCountry" class="pre-match country-screen hidden" aria-labelledby="setupTitle">
     <header class="setup-bar">
-      <span>Gracz: <strong id="setupNick"></strong> <small class="version-mark">v1028</small></span>
+      <span>Gracz: <strong id="setupNick"></strong> <small class="version-mark">v1029</small></span>
       <button type="button" class="setup-room" id="setupRoom">Pokój: <strong id="setupCode"></strong> · Kopiuj</button>
       <button type="button" class="fullscreen-toggle" aria-label="Włącz pełny ekran" aria-pressed="false" title="Pełny ekran">⛶</button><button type="button" class="setup-exit" id="setupExit">WYJŚCIE</button>
     </header>
@@ -134,7 +134,7 @@
         <div class="deck-count">Talia: <strong id="deckCount">—</strong></div>
         <div class="deck-space" aria-hidden="true">
           <div class="deck-stack">
-            <div class="deck-back"><img src="./icons/icon-192.png" alt="" draggable="false"></div>
+            <div class="deck-back"><img src="./assets/logo-mundial.webp" alt="" draggable="false"></div>
           </div>
         </div>
         <button type="button" id="draw" class="red rail-button" disabled>DOBIERZ KARTĘ</button>
