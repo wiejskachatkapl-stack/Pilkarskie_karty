@@ -44,6 +44,19 @@
     }
     function fillHand(room,player){while(player.hand.length<CARD_LIMIT)dealOne(room,player);}
     function newPlayer(nick,slot){return {nick,teamId:catalog.defaults[slot],teamReady:false,token:randomString(40,'0123456789abcdef'),hand:[]};}
+    const allReady=room=>room.players.every(p=>p?.teamReady===true);
+    function addComputer(room,slot){
+      const other=1-slot;
+      if(room.players[other])throw Error('Drugi gracz jest już w pokoju.');
+      const own=teamOf(room.players[slot],slot).id;
+      const candidates=catalog.list.filter(team=>team.id!==own);
+      const chosen=candidates[Math.floor(random()*candidates.length)];
+      const computer=newPlayer('Komputer',other);
+      computer.isComputer=true;computer.teamId=chosen.id;computer.teamReady=true;
+      room.players[other]=computer;fillHand(room,computer);
+      room.botPending=null;
+      room.notice='Komputer wybrał reprezentację: '+chosen.name+'.';
+    }
     function migrateCards(room){
       // Jednorazowe rozdanie z nowej talii po aktualizacji starszego pokoju.
       // Następne odświeżenia zachowują ręce, kolejność talii i pozostały stan pokoju.
@@ -57,7 +70,7 @@
     function locate(session) {
       const room=load(codeOf(session?.code));
       if(!room)throw Error('Pokój nie istnieje w tej przeglądarce.');
-      const slot=room.players.findIndex(p=>p&&p.token===session?.token);
+      const slot=room.players.findIndex(p=>p&&!p.isComputer&&p.token===session?.token);
       if(slot<0)throw Error('Sesja wygasła.');
       let changed=migrateCards(room);
       // Starsze pokoje nie miały etapu potwierdzania reprezentacji.
@@ -67,9 +80,11 @@
     }
     function snapshot(room,slot) {
       return {code:room.code,slot,nick:room.players[slot].nick,
-        players:room.players.map((p,i)=>p?{nick:p.nick,team:teamOf(p,i).name,teamId:teamOf(p,i).id,handCount:p.hand.length,teamReady:p.teamReady===true}:null),
+        players:room.players.map((p,i)=>p?{nick:p.nick,team:teamOf(p,i).name,teamId:teamOf(p,i).id,handCount:p.hand.length,teamReady:p.teamReady===true,isComputer:p.isComputer===true}:null),
         teams:room.players.map(teamOf),
-        readyToPlay:room.players.every(p=>p?.teamReady===true),
+        readyToPlay:allReady(room),
+        pendingComputerRoll:Number.isInteger(room.botPending)?room.botPending:null,
+        lastRolls:room.lastRolls||[null,null],
         score:room.score,ball:room.ball,hand:room.players[slot].hand,dice:room.dice,notice:room.notice};
     }
     function credentials(room,slot){return {code:room.code,token:room.players[slot].token,state:snapshot(room,slot)};}
@@ -98,7 +113,14 @@
         if(!team)throw Error('Nie znaleziono reprezentacji.');
         if(room.players.every(p=>p?.teamReady===true))throw Error('Mecz już się rozpoczął.');
         player.teamId=team.id;player.teamReady=true;
-        room.notice=room.players.every(p=>p?.teamReady===true)?'Obaj gracze gotowi. Rozpocznij mecz!':player.nick+' wybrał reprezentację: '+team.name+'.';
+        if(data.withComputer===true&&!room.players[1-slot]){
+          addComputer(room,slot);
+        }else{
+          room.notice=allReady(room)?'Obaj gracze gotowi. Rozpocznij mecz!':player.nick+' wybrał reprezentację: '+team.name+'.';
+        }
+      }else if(action==='addComputer'){
+        if(!player.teamReady)throw Error('Najpierw zatwierdź swoją reprezentację.');
+        addComputer(room,slot);
       }else if(action==='cancelTeam'){
         if(room.players.every(p=>p?.teamReady===true))throw Error('Mecz już się rozpoczął.');
         player.teamReady=false;room.notice=player.nick+' wybiera reprezentację.';
@@ -114,10 +136,23 @@
         room.notice=player.nick+' dobrał kartę.';
       }else if(action==='roll'){
         if(!room.players.every(p=>p?.teamReady===true))throw Error('Poczekaj na wybór reprezentacji przez obu graczy.');
+        const bot=room.players[1-slot]?.isComputer===true;
+        if(bot&&Number.isInteger(room.botPending))throw Error('Poczekaj na rzut komputera.');
         room.dice={value:1+Math.floor(random()*6),nick:player.nick,seq:(Number(room.dice?.seq)||0)+1};
+        room.lastRolls=room.lastRolls||[null,null];room.lastRolls[slot]=room.dice.value;
+        if(bot){room.lastRolls[1-slot]=null;room.botPending=room.dice.seq;}
         room.notice=player.nick+' wyrzucił '+room.dice.value+'.';
+      }else if(action==='computerRoll'){
+        const bot=room.players[1-slot];
+        if(!bot?.isComputer||!allReady(room))throw Error('Brak komputera w meczu.');
+        // Operacja jest idempotentna, również po odświeżeniu i w wielu kartach.
+        if(!Number.isInteger(room.botPending)||data.afterSeq!==room.botPending)return snapshot(room,slot);
+        room.dice={value:1+Math.floor(random()*6),nick:bot.nick,seq:(Number(room.dice?.seq)||0)+1};
+        room.lastRolls=room.lastRolls||[null,null];room.lastRolls[1-slot]=room.dice.value;
+        room.botPending=null;room.notice=bot.nick+' wyrzucił '+room.dice.value+'.';
       }else if(action==='leave'){
         room.players[slot]=null;room.notice=player.nick+' opuścił pokój.';
+        if(room.players[1-slot]?.isComputer)room.players[1-slot]=null;
         if(room.players.some(Boolean))save(room);else storage.removeItem(roomKey(room.code));
         return {ok:true};
       }else throw Error('Nieznana operacja.');
