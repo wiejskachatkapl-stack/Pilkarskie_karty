@@ -1,20 +1,17 @@
 'use strict';
 // Use a scope-specific cache name to avoid interfering with other GitHub Pages apps.
-importScripts('./countries.js?v=1016');
-const VERSION='1016';
+importScripts('./countries.js?v=1017','./match-cards.js?v=1017');
+const VERSION='1017';
 const SCOPE=self.registration.scope;
 const PREFIX='pgk-pwa:'+SCOPE+':';
 const CACHE=PREFIX+VERSION;
 const FILES=[
-  './','./index.html','./countries.js?v=1016','./style.css?v=1016','./app.js?v=1016','./orientation.js?v=1016','./dice.js?v=1016','./local-game.js?v=1016','./pwa.js',
+  './','./index.html','./countries.js?v=1017','./match-cards.js?v=1017','./style.css?v=1017','./app.js?v=1017','./orientation.js?v=1017','./dice.js?v=1017','./local-game.js?v=1017','./pwa.js',
   './manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png',
   './icons/icon-maskable-512.png','./icons/favicon.png',
   './assets/boisko.webp',
   './assets/tlo-karty.webp','./assets/tlo-karty-pion.webp',
-  './assets/cards/obrona-1.webp','./assets/cards/atak-1.webp','./assets/cards/obrona-2.webp',
-  './assets/cards/spalony.webp','./assets/cards/karny.webp',
-  './assets/cards/obrona-3.webp','./assets/cards/obrona-minus-1.webp',
-  './assets/cards/obrona-minus-2.webp','./assets/cards/atak-2.webp'
+  ...MatchCardCatalog.list.map(card=>card.image)
 ];
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
@@ -40,8 +37,9 @@ self.addEventListener('fetch',event=>{
   // Prefer online versions so GitHub updates are not pinned to old cache entries.
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE);
-    // Karty reprezentacji są niezmienne wewnątrz danej wersji cache.
-    if(request.url.startsWith(new URL('./assets/countries/',SCOPE).href)){
+    // Grafiki kart są niezmienne wewnątrz danej wersji cache.
+    if(request.url.startsWith(new URL('./assets/countries/',SCOPE).href)||
+       request.url.startsWith(new URL('./assets/cards/',SCOPE).href)){
       const stored=await cache.match(request);
       if(stored)return stored;
     }

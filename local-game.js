@@ -2,22 +2,13 @@
 // Lokalna warstwa danych. Później można zastąpić ją adapterem Firebase.
 (function(root) {
   const catalog=typeof module==='object'&&module.exports?require('./countries.js'):root.CountryCatalog;
+  const matchCards=typeof module==='object'&&module.exports?require('./match-cards.js'):root.MatchCardCatalog;
   function createStore(storage, random = Math.random, scope = 'pgk-local-v1002:') {
     const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     const teamOf=(player,slot)=>catalog.get(player?.teamId)||catalog.get(catalog.defaults[slot]);
-    // Tymczasowa pula testowa: każdy typ ma takie samo prawdopodobieństwo.
-    const cardTypes = [
-      {type:'obrona-1',name:'+1 OBRONA',image:'./assets/cards/obrona-1.webp'},
-      {type:'obrona-2',name:'+2 OBRONA',image:'./assets/cards/obrona-2.webp'},
-      {type:'obrona-3',name:'+3 OBRONA',image:'./assets/cards/obrona-3.webp'},
-      {type:'obrona-minus-1',name:'−1 OBRONA',image:'./assets/cards/obrona-minus-1.webp'},
-      {type:'obrona-minus-2',name:'−2 OBRONA',image:'./assets/cards/obrona-minus-2.webp'},
-      {type:'atak-1',name:'+1 ATAK',image:'./assets/cards/atak-1.webp'},
-      {type:'atak-2',name:'+2 ATAK',image:'./assets/cards/atak-2.webp'},
-      {type:'spalony',name:'SPALONY',image:'./assets/cards/spalony.webp'},
-      {type:'karny',name:'KARNY',image:'./assets/cards/karny.webp'}
-    ];
-    const CARD_VERSION=2;
+    // Talia wspólna dla jednego pokoju: w tej wersji po jednym egzemplarzu każdego typu.
+    // Losowanie bez zwracania; karty nie są kopiowane między graczami.
+    const CARD_VERSION=3;
     const CARD_LIMIT=5;
     const roomKey = code => scope + 'room:' + code;
     const randomString = (n, chars) => Array.from({length:n},()=>chars[Math.floor(random()*chars.length)]).join('');
@@ -29,17 +20,37 @@
       if(!nick||nick.length>24||/[\u0000-\u001F\u007F]/.test(nick))throw Error('Wpisz nick od 1 do 24 znaków.');
       return nick;
     }
-    function newCard(){
-      const type=cardTypes[Math.floor(random()*cardTypes.length)];
-      return {id:randomString(12,'0123456789abcdef'),...type};
+    function shuffle(types){
+      const deck=[...types];
+      for(let i=deck.length-1;i>0;i--){
+        const j=Math.floor(random()*(i+1));
+        [deck[i],deck[j]]=[deck[j],deck[i]];
+      }
+      return deck;
     }
-    function initialHand(){return Array.from({length:CARD_LIMIT},()=>newCard());}
-    function newPlayer(nick,slot){return {nick,teamId:catalog.defaults[slot],token:randomString(40,'0123456789abcdef'),hand:initialHand()};}
+    function refillDeck(room){
+      // Ponowne tasowanie po wyczerpaniu. Karty nadal trzymane przez
+      // któregokolwiek gracza nie wracają do talii aż do zwolnienia miejsca.
+      const held=new Set(room.players.flatMap(p=>(p?.hand||[]).map(card=>card.type)));
+      room.deck=shuffle(matchCards.list.map(card=>card.type).filter(type=>!held.has(type)));
+    }
+    function dealOne(room,player){
+      if(!Array.isArray(room.deck)||room.deck.length===0)refillDeck(room);
+      const type=room.deck.pop(),definition=matchCards.get(type);
+      if(!definition)throw Error('Brak dostępnych kart w talii.');
+      const card={id:randomString(12,'0123456789abcdef'),...definition};
+      player.hand.push(card);
+      return card;
+    }
+    function fillHand(room,player){while(player.hand.length<CARD_LIMIT)dealOne(room,player);}
+    function newPlayer(nick,slot){return {nick,teamId:catalog.defaults[slot],token:randomString(40,'0123456789abcdef'),hand:[]};}
     function migrateCards(room){
-      // Jednorazowe rozdanie po aktualizacji do pełnej puli dziewięciu typów.
-      // Kolejne odświeżenia zachowują rozdanie, pokój i wynik.
-      if(room.cardVersion===CARD_VERSION)return false;
-      for(const player of room.players)if(player)player.hand=initialHand();
+      // Jednorazowe rozdanie z nowej talii po aktualizacji starszego pokoju.
+      // Następne odświeżenia zachowują ręce, kolejność talii i pozostały stan pokoju.
+      if(room.cardVersion===CARD_VERSION&&Array.isArray(room.deck))return false;
+      for(const player of room.players)if(player)player.hand=[];
+      refillDeck(room);
+      for(const player of room.players)if(player)fillHand(room,player);
       room.cardVersion=CARD_VERSION;
       return true;
     }
@@ -62,7 +73,8 @@
       if(action==='create'){
         const nick=nickOf(data.nick);let code;
         do{code=randomString(5,alphabet);}while(load(code));
-        const room={code,cardVersion:CARD_VERSION,players:[newPlayer(nick,0),null],score:[0,0],ball:3,dice:null,notice:'Oczekiwanie na drugiego gracza.'};
+        const room={code,cardVersion:CARD_VERSION,players:[newPlayer(nick,0),null],deck:[],score:[0,0],ball:3,dice:null,notice:'Oczekiwanie na drugiego gracza.'};
+        refillDeck(room);fillHand(room,room.players[0]);
         save(room);return credentials(room,0);
       }
       if(action==='join'){
@@ -72,7 +84,7 @@
         if(slot<0)throw Error('Pokój jest pełny.');
         if(room.players.some(p=>p?.nick.toLowerCase()===nick.toLowerCase()))throw Error('Ten nick jest już zajęty w tym pokoju.');
         migrateCards(room);
-        room.players[slot]=newPlayer(nick,slot);room.notice=nick+' dołączył do pokoju.';
+        room.players[slot]=newPlayer(nick,slot);fillHand(room,room.players[slot]);room.notice=nick+' dołączył do pokoju.';
         save(room);return credentials(room,slot);
       }
       const {room,slot,player}=locate(data);
@@ -84,7 +96,7 @@
         room.notice=player.nick+' wybrał reprezentację: '+team.name+'.';
       }else if(action==='draw'){
         if(player.hand.length>=CARD_LIMIT)throw Error('Masz już 5 kart.');
-        player.hand.push(newCard());
+        dealOne(room,player);
         room.notice=player.nick+' dobrał kartę.';
       }else if(action==='roll'){
         room.dice={value:1+Math.floor(random()*6),nick:player.nick,seq:(Number(room.dice?.seq)||0)+1};
