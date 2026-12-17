@@ -1,0 +1,17 @@
+PIŁKARSKA GRA KARCIANA — KARTY REPREZENTACJI
+
+231 kart graficznych w formacie WebP, 960 × 750 pikseli, w układzie poziomym.
+Każda karta zawiera nazwę reprezentacji, kontynent, flagę, godło lub odpowiadający mu emblemat oraz trzy puste pola: A, O, P.
+
+Podział dokładnie według arkusza Reprezentacje.xlsx:
+Europa — 56
+Ameryka Południowa — 12
+Oceania — 24
+Afryka — 54
+Ameryka Północna — 40
+Azja — 45
+
+Zachowano przypisanie do grup w arkuszu, także tam, gdzie odpowiada podziałowi piłkarskiemu, a nie fizycznogeograficznemu (np. Australia w Azji). Rozwinięto niektóre skróty nazw; oryginalne nazwy z arkusza są w pliku CSV. Nie przypisano żadnych wartości A, O ani P. Pliki nie modyfikują gry.
+
+Spis kart i źródła:
+W spis_kart_i_zrodla.csv znajdują się nazwy z arkusza, nazwy na kartach, kontynenty, kody, nazwy plików oraz adresy źródeł flag i godeł. W przypadku terytoriów bez własnego godła państwowego użyto odpowiednich emblematów terytorialnych, historycznych lub tradycyjnych. Np. Antyle Holenderskie mają historyczną flagę i godło; Irlandia Północna — historyczne godło; Turcja — emblemat z półksiężycem i gwiazdą. Afganistan pokazano w wariancie symboli dawnej republiki. Nie wszystkie historyczne, regionalne czy alternatywne symbole mają współczesny status urzędowy. Nie przeprowadzono odrębnej weryfikacji statusu prawnego i licencji każdej grafiki; przed komercyjnym rozpowszechnianiem należy zweryfikować źródła i prawa do użycia.
