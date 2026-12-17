@@ -1,17 +1,43 @@
 'use strict';
 const el = id => document.getElementById(id);
 let session=null, state=null, busy=false;
-let store=null;
+let store=null,artworkCheck=null;
+const failedArtwork=new Set();
+let repairTimer=null;
 const random=()=>{try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296;}catch{return Math.random();}};
 const diceView=Dice3D.create(el('diceBadge'),el('diceCube'),el('diceWho'));
 const storageKey='pilkarska-gra-local-session-v1002:'+location.pathname.replace(/index\.html$/,'');
 async function api(action,data={}){
-  if(!store)store=GameStore.createStore(localStorage,random,'pgk-local-v1002:'+location.pathname.replace(/index\.html$/,'')+':');
-  const operation=()=>store.run(action,data);
+  if(!store){
+    if(!artworkCheck)artworkCheck=MatchCardCatalog.availableTypes();
+    const available=(await artworkCheck).filter(type=>!failedArtwork.has(type));
+    try{
+      if(!store)store=GameStore.createStore(localStorage,random,'pgk-local-v1002:'+location.pathname.replace(/index\.html$/,'')+':',available);
+    }catch(error){artworkCheck=null;throw error;}
+  }
+  const activeStore=store;
+  const operation=()=>activeStore.run(action,data);
   if(navigator.locks?.request) return navigator.locks.request('pgk-local-v1002:'+location.pathname.replace(/index\.html$/,''),operation);
   return operation();
 }
 function message(text,lobby=false){el(lobby?'lobbyStatus':'gameNotice').textContent=text;}
+function repairArtwork(type){
+  if(!session||failedArtwork.has(type))return;
+  failedArtwork.add(type);
+  store=null;
+  const token=session.token;
+  const restore=async()=>{
+    repairTimer=null;
+    if(session?.token!==token||currentView!=='game')return;
+    if(busy){repairTimer=setTimeout(restore,150);return;}
+    try{
+      const latest=await api('state',session);
+      if(session?.token===token)applyRoomState(latest,false);
+    }catch(error){message(error.message);}
+  };
+  if(repairTimer!==null)clearTimeout(repairTimer);
+  repairTimer=setTimeout(restore,50);
+}
 function remember(){
   try{session?sessionStorage.setItem(storageKey,JSON.stringify(session)):sessionStorage.removeItem(storageKey);}catch{}
 }
@@ -71,25 +97,25 @@ function render(next,animateDice=true){
     const slot=document.createElement('div');slot.className='slot';
     const card=next.hand[i];
     if(card){
-      slot.classList.add('filled');
-      // Również karty już zapisane w pokoju korzystają z aktualnego katalogu grafik.
-      const definition=MatchCardCatalog.get(card.type);
-      const artwork={...card,image:definition?.image||card.image};
-      const showFallback=()=>{
-        slot.classList.remove('graphic');
-        const icon=document.createElement('b');icon.textContent='⚽';
-        const txt=document.createElement('span');txt.textContent=card.name;
-        slot.replaceChildren(icon,txt);
-      };
-      if(artwork.image){
-        slot.classList.add('graphic');
-        const image=document.createElement('img');image.className='hand-card-art';image.alt=card.name;
+      const artwork=MatchCardCatalog.get(card.type);
+      if(artwork&&!failedArtwork.has(card.type)){
+        slot.classList.add('filled','graphic');
+        const image=document.createElement('img');image.className='hand-card-art';image.alt=artwork.name;
         image.draggable=false;
         slot.append(image);
-        image.addEventListener('error',showFallback,{once:true});
+        image.addEventListener('error',()=>{
+          if(!slot.isConnected)return;
+          slot.classList.remove('graphic');
+          slot.replaceChildren();
+          slot.textContent='Wymiana karty…';
+          repairArtwork(card.type);
+        },{once:true});
         if(window.CardPalette)window.CardPalette.setImage(image,artwork);
         else image.src=artwork.image;
-      }else showFallback();
+      }else{
+        slot.textContent='Wymiana karty…';
+        repairArtwork(card.type);
+      }
     }
     el('hand').append(slot);
   }
@@ -144,12 +170,13 @@ function goLobby(text=''){
   if(el('league').open)el('league').close();
   window.GameOrientation?.leave();
   clearComputerTimer();diceView.reset();
+  if(repairTimer!==null){clearTimeout(repairTimer);repairTimer=null;}
   session=null;state=null;busy=false;remember();
   resetSetup();el('modeInfo').classList.add('hidden');setView('lobby');message(text,true);
 }
 async function start(action){
   if(busy)return;
-  busy=true;el('create').disabled=true;el('join').disabled=true;message('Łączenie…',true);
+  busy=true;el('create').disabled=true;el('join').disabled=true;message('Sprawdzam dostępność grafik kart…',true);
   try{
     const reply=await api(action,{nick:el('nick').value,code:el('code').value});
     resetSetup();session={code:reply.code,token:reply.token,step:'menu'};remember();
@@ -359,6 +386,6 @@ el('closeLeague').addEventListener('click',()=>el('league').close());
 (async()=>{
   try{
     const stored=JSON.parse(sessionStorage.getItem(storageKey)||'null');
-    if(stored?.token&&stored?.code){session=stored;const old=await api('state',session);openGame(old);}
-  }catch{goLobby('Poprzednia sesja wygasła.');}
+    if(stored?.token&&stored?.code){message('Sprawdzam dostępność grafik kart…',true);session=stored;const old=await api('state',session);openGame(old);}
+  }catch(error){goLobby(error.message||'Poprzednia sesja wygasła.');}
 })();

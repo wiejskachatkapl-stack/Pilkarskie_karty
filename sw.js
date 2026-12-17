@@ -1,22 +1,27 @@
 'use strict';
 // Use a scope-specific cache name to avoid interfering with other GitHub Pages apps.
-importScripts('./countries.js?v=1022','./match-cards.js?v=1022');
-const VERSION='1022';
+importScripts('./countries.js?v=1023','./match-cards.js?v=1023');
+const VERSION='1023';
 const SCOPE=self.registration.scope;
 const PREFIX='pgk-pwa:'+SCOPE+':';
 const CACHE=PREFIX+VERSION;
 const FILES=[
-  './','./index.html','./countries.js?v=1022','./match-cards.js?v=1022','./card-palette.js?v=1022','./style.css?v=1022','./app.js?v=1022','./orientation.js?v=1022','./dice.js?v=1022','./local-game.js?v=1022','./pwa.js',
+  './','./index.html','./countries.js?v=1023','./match-cards.js?v=1023','./card-palette.js?v=1023','./style.css?v=1023','./app.js?v=1023','./orientation.js?v=1023','./dice.js?v=1023','./local-game.js?v=1023','./pwa.js',
   './manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png',
   './icons/icon-maskable-512.png','./icons/favicon.png',
   './assets/boisko.webp','./assets/menu-rozgrywek.webp','./assets/stadion-start.webp',
-  './assets/tlo-karty.webp','./assets/tlo-karty-pion.webp',
-  ...MatchCardCatalog.list.map(card=>card.image)
+  './assets/tlo-karty.webp','./assets/tlo-karty-pion.webp'
 ];
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE);
     await cache.addAll(FILES.map(file=>new Request(new URL(file,SCOPE),{cache:'reload'})));
+    // Nie blokujemy aktualizacji PWA, gdy na serwerze brakuje pojedynczej karty.
+    // Sama gra dopuszcza do losowania wyłącznie grafiki, które można wczytać.
+    const matchImages=MatchCardCatalog.list.map(card=>card.image);
+    for(let i=0;i<matchImages.length;i+=6){
+      await Promise.allSettled(matchImages.slice(i,i+6).map(file=>cache.add(new Request(new URL(file,SCOPE),{cache:'reload'}))));
+    }
     // Pełna kolekcja dostępna bez Internetu po zakończeniu aktualizacji.
     const cards=CountryCatalog.list.map(country=>country.image);
     for(let i=0;i<cards.length;i+=20){

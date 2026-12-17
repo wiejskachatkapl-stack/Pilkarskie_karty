@@ -3,13 +3,18 @@
 (function(root) {
   const catalog=typeof module==='object'&&module.exports?require('./countries.js'):root.CountryCatalog;
   const matchCards=typeof module==='object'&&module.exports?require('./match-cards.js'):root.MatchCardCatalog;
-  function createStore(storage, random = Math.random, scope = 'pgk-local-v1002:') {
+  function createStore(storage, random = Math.random, scope = 'pgk-local-v1002:', availableTypes = matchCards.list.map(card=>card.type)) {
     const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     const teamOf=(player,slot)=>catalog.get(player?.teamId)||catalog.get(catalog.defaults[slot]);
     // Talia wspólna dla jednego pokoju: w tej wersji po jednym egzemplarzu każdego typu.
     // Losowanie bez zwracania; karty nie są kopiowane między graczami.
-    const CARD_VERSION=3;
+    const CARD_VERSION=4;
     const CARD_LIMIT=5;
+    const available=new Set(availableTypes);
+    const cardTypes=matchCards.list.map(card=>card.type).filter(type=>available.has(type));
+    const validTypes=new Set(cardTypes);
+    const signature=cardTypes.join('|');
+    if(cardTypes.length<CARD_LIMIT*2)throw Error('Dostępnych jest tylko '+cardTypes.length+' grafik kart. Potrzeba co najmniej 10. Sprawdź folder assets/cards i połączenie z Internetem.');
     const roomKey = code => scope + 'room:' + code;
     const randomString = (n, chars) => Array.from({length:n},()=>chars[Math.floor(random()*chars.length)]).join('');
     function codeOf(raw){return String(raw||'').trim().toUpperCase();}
@@ -32,12 +37,13 @@
       // Ponowne tasowanie po wyczerpaniu. Karty nadal trzymane przez
       // któregokolwiek gracza nie wracają do talii aż do zwolnienia miejsca.
       const held=new Set(room.players.flatMap(p=>(p?.hand||[]).map(card=>card.type)));
-      room.deck=shuffle(matchCards.list.map(card=>card.type).filter(type=>!held.has(type)));
+      const roomTypes=new Set((room.cardTypes||signature).split('|'));
+      room.deck=shuffle(cardTypes.filter(type=>roomTypes.has(type)&&!held.has(type)));
     }
     function dealOne(room,player){
       if(!Array.isArray(room.deck)||room.deck.length===0)refillDeck(room);
       const type=room.deck.pop(),definition=matchCards.get(type);
-      if(!definition)throw Error('Brak dostępnych kart w talii.');
+      if(!definition||!validTypes.has(type))throw Error('Brak dostępnych kart w talii.');
       const card={id:randomString(12,'0123456789abcdef'),...definition};
       player.hand.push(card);
       return card;
@@ -58,13 +64,41 @@
       room.notice='Komputer wybrał reprezentację: '+chosen.name+'.';
     }
     function migrateCards(room){
-      // Jednorazowe rozdanie z nowej talii po aktualizacji starszego pokoju.
-      // Następne odświeżenia zachowują ręce, kolejność talii i pozostały stan pokoju.
-      if(room.cardVersion===CARD_VERSION&&Array.isArray(room.deck))return false;
-      for(const player of room.players)if(player)player.hand=[];
+      // Usuwamy z zapisanych rąk i talii niedostępne lub wycofane typy.
+      // Poprawne karty zachowują identyfikatory, wynik i stan meczu pozostają bez zmian.
+      const legacy=room.cardVersion!==CARD_VERSION;
+      // Wspólny pokój nie może odzyskać wyłączonego typu tylko dlatego,
+      // że drugi gracz ma jeszcze jego kopię w pamięci podręcznej.
+      const previous=new Set(!legacy&&typeof room.cardTypes==='string'?room.cardTypes.split('|'):cardTypes);
+      const usable=cardTypes.filter(type=>previous.has(type));
+      if(usable.length<CARD_LIMIT*2)throw Error('Za mało wspólnych grafik kart w tym pokoju. Uruchom grę online i utwórz nowy pokój.');
+      const roomSignature=usable.join('|'),roomTypes=new Set(usable);
+      let changed=legacy||room.cardTypes!==roomSignature||!Array.isArray(room.deck);
+      const held=new Set(),targets=[];
+      for(const player of room.players){
+        if(!player)continue;
+        const old=Array.isArray(player.hand)?player.hand:[];
+        const target=legacy||!Array.isArray(player.hand)?CARD_LIMIT:Math.min(CARD_LIMIT,old.length);
+        const keep=[];
+        for(const card of old){
+          if(!card||!roomTypes.has(card.type)||held.has(card.type)||keep.length>=CARD_LIMIT){changed=true;continue;}
+          held.add(card.type);
+          const def=matchCards.get(card.type);
+          if(card.image!==def.image||card.name!==def.name){
+            keep.push({id:card.id,...def});changed=true;
+          }else keep.push(card);
+        }
+        player.hand=keep;targets.push([player,target]);
+      }
+      const seen=new Set(held);
+      for(const type of Array.isArray(room.deck)?room.deck:[]){
+        if(!roomTypes.has(type)||seen.has(type))changed=true;
+        seen.add(type);
+      }
+      if(!changed)return false;
+      room.cardVersion=CARD_VERSION;room.cardTypes=roomSignature;
       refillDeck(room);
-      for(const player of room.players)if(player)fillHand(room,player);
-      room.cardVersion=CARD_VERSION;
+      for(const [player,target] of targets)while(player.hand.length<target)dealOne(room,player);
       return true;
     }
     function locate(session) {
@@ -92,7 +126,7 @@
       if(action==='create'){
         const nick=nickOf(data.nick);let code;
         do{code=randomString(5,alphabet);}while(load(code));
-        const room={code,cardVersion:CARD_VERSION,players:[newPlayer(nick,0),null],deck:[],score:[0,0],ball:3,dice:null,notice:'Oczekiwanie na drugiego gracza.'};
+        const room={code,cardVersion:CARD_VERSION,cardTypes:signature,players:[newPlayer(nick,0),null],deck:[],score:[0,0],ball:3,dice:null,notice:'Oczekiwanie na drugiego gracza.'};
         refillDeck(room);fillHand(room,room.players[0]);
         save(room);return credentials(room,0);
       }
