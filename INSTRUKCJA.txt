@@ -225,3 +225,10 @@ v1033 — angielska wersja kart
 - Osobny podgląd wszystkich kart EN: podglad-kart-en.html (otwórz z serwera
   lub GitHub Pages; nie zmienia zapisanego języka gry).
 - Aktualizacja cache PWA do v1033.
+
+
+v1034 – poprawka wyboru trybu rozgrywki w EN.
+- Angielskie nazwy są wyświetlane tylko na dolnych tabliczkach kart,
+  zastępując polski tekst w grafice. Usunięto górne powielone etykiety.
+- Polska wersja, grafiki, klikane pola, mechanika i talia bez zmian.
+- Aktualizacja cache PWA do v1034.

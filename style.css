@@ -215,7 +215,7 @@ dialog table{width:100%;border-collapse:collapse;margin:15px 0}dialog td,dialog 
 .setup-room:focus-visible,.setup-exit:focus-visible{outline:2px solid #d5faff;outline-offset:2px}
 .mode-screen{background:radial-gradient(ellipse at 50% 40%,#132b40,#030a12 75%)}
 .mode-art-area{position:relative;flex:1;min-height:0;display:grid;place-items:center;container-type:size;overflow:hidden}
-.mode-art{position:relative;width:min(100cqw,calc(100cqh * 1672 / 941));aspect-ratio:1672/941;isolation:isolate}
+.mode-art{position:relative;width:min(100cqw,calc(100cqh * 1672 / 941));aspect-ratio:1672/941;isolation:isolate;container-type:inline-size}
 .mode-art>img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;pointer-events:none}
 .mode-hit{position:absolute;top:15.35%;height:71.7%;width:30%;border:0;border-radius:6%;background:transparent;transition:box-shadow .16s,background .16s;touch-action:manipulation}
 .mode-single{left:3.64%;--mode-glow:#87ff38}
@@ -405,7 +405,7 @@ html:fullscreen,html:-webkit-full-screen{width:100%;height:100%;background:#0710
 
 
 
-.language-choice{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:5;display:flex;gap:6px}.language-choice button{background:#102027e8;color:white;border:1px solid #a4b4ba;border-radius:7px;padding:7px 10px;font-weight:bold;font-size:13px}.language-choice button[aria-pressed=true]{border-color:#b9ff85;box-shadow:0 0 0 1px #b9ff85}html[lang=en] .mode-hit::after{content:attr(data-english);position:absolute;left:4%;right:4%;top:7%;padding:5% 1%;background:#102027f5;border:1px solid var(--mode-glow);border-radius:8px;color:white;font-size:clamp(12px,2.4cqw,32px);font-weight:900;text-transform:uppercase}.slot{position:relative}
+.language-choice{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:5;display:flex;gap:6px}.language-choice button{background:#102027e8;color:white;border:1px solid #a4b4ba;border-radius:7px;padding:7px 10px;font-weight:bold;font-size:13px}.language-choice button[aria-pressed=true]{border-color:#b9ff85;box-shadow:0 0 0 1px #b9ff85}.slot{position:relative}
 
 
 /* v1033 — localized English card faces, aligned to the original raster.
@@ -422,3 +422,49 @@ html:fullscreen,html:-webkit-full-screen{width:100%;height:100%;background:#0710
 .localized-country-defence{position:absolute;left:45.7%;width:8.6%;top:70.3%;height:9.6%;display:grid;place-items:center;background:#090c0e;color:#fff;font:700 6.7cqw/1 Arial,sans-serif}
 .setup-country-card[aria-pressed=true]::after{z-index:2}
 .country-option .localized-face span{overflow-wrap:normal}
+
+/* v1034: replace the embedded Polish mode titles only, in their original
+   bottom plates. The logo, original colored arrows and chrome edges stay. */
+html[lang=en] .mode-single{--title-shade-top:#111c19;--title-shade-mid:#06100c;--title-shade-bottom:#07180b}
+html[lang=en] .mode-nations{--title-shade-top:#111f2f;--title-shade-mid:#071323;--title-shade-bottom:#071b30}
+html[lang=en] .mode-world{--title-shade-top:#211d17;--title-shade-mid:#100e0b;--title-shade-bottom:#1b1307}
+html[lang=en] .mode-hit::before{
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  left:10.5%;
+  right:10.5%;
+  top:75%;
+  height:19.3%;
+  background:linear-gradient(180deg,var(--title-shade-top),var(--title-shade-mid) 42%,var(--title-shade-bottom));
+  /* Fully opaque in the original lettering area. Fade only its outer edges
+     to blend into the existing panels without masking the glowing arrows. */
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 2.5%,#000 97.5%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 5%,#000 95%,transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent 0%,#000 2.5%,#000 97.5%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 5%,#000 95%,transparent 100%);
+  mask-composite:intersect;
+}
+html[lang=en] .mode-hit::after{
+  content:attr(data-english);
+  position:absolute;
+  pointer-events:none;
+  top:75%;
+  height:19.3%;
+  left:10.5%;
+  right:10.5%;
+  display:grid;
+  place-content:center;
+  text-align:center;
+  white-space:pre-line;
+  text-transform:uppercase;
+  font:italic 900 3.25cqw/.96 Arial,Helvetica,sans-serif;
+  letter-spacing:-.025em;
+  color:#f6f7fa;
+  filter:drop-shadow(0 .15cqw .13cqw #000);
+  background:linear-gradient(180deg,#fff 15%,#f6f7f9 32%,#8d929c 49%,#e0e3e7 56%,#fff 83%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  -webkit-text-stroke:.035cqw #dce1e6;
+}
+html[lang=en] .mode-world::after{font-size:3.3cqw}
