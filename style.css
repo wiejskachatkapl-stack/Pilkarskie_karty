@@ -498,19 +498,40 @@ html[lang=en] .mode-world::after{font-size:3.3cqw}
 #game .roll-zone{grid-template-rows:minmax(0,1fr) auto auto}
 #game .roll-zone .rail-button{height:clamp(20px,calc(5.5 * var(--play-h)),54px)}
 
-/* v1038: wybór rozpoczynającego, wyświetlany na boisku tylko po losowaniu. */
-#game .pitch{position:relative}
-#game .kickoff-choice{
-  position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);
-  width:90%;max-width:96%;padding:clamp(7px,calc(2 * var(--play-h)),20px);
-  display:grid;gap:clamp(5px,calc(1.2 * var(--play-h)),12px);
-  border:1px solid #c5d9c9;border-radius:12px;
-  background:linear-gradient(180deg,#172d24fa,#0a1714fa);box-shadow:0 6px 26px #000b;text-align:center;
+
+/* v1040 — niezależne, skalowane okno losowania; całe boisko bez zmian po jego zamknięciu. */
+#game{position:relative}
+@media (orientation:portrait){body.game-phone #game{position:fixed}}
+#game .kickoff-overlay{
+  position:absolute;inset:0;z-index:20;display:grid;place-items:center;
+  padding:clamp(4px,calc(1.7 * var(--play-h)),20px);
+  background:#03090bd9;overflow:hidden;
 }
-#game .kickoff-choice.hidden{display:none}
-#game .kickoff-choice h2{margin:0;color:#d9f6be;font-size:clamp(10px,min(calc(3.2 * var(--play-h)),calc(2.2 * var(--play-w))),24px);line-height:1.15}
-#game .kickoff-choice p{margin:0;font-size:clamp(10px,min(calc(2.5 * var(--play-h)),calc(1.6 * var(--play-w))),18px);line-height:1.3;overflow-wrap:anywhere}
-#game .kickoff-results{font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
-#game .kickoff-actions{display:grid;grid-template-columns:1fr;gap:clamp(4px,calc(.8 * var(--play-h)),9px)}
-#game .kickoff-actions.hidden{display:none}
-#game .kickoff-actions button{width:100%;min-width:0;min-height:clamp(24px,calc(6 * var(--play-h)),58px);height:auto;padding:5px;font-size:clamp(10px,min(calc(2.7 * var(--play-h)),calc(1.7 * var(--play-w))),20px);white-space:normal;line-height:1.1}
+#game .kickoff-window{
+  width:min(94%,1100px);height:min(96%,720px);min-height:0;display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto; gap:clamp(4px,calc(1.4 * var(--play-h)),16px);
+  padding:clamp(6px,calc(2.5 * var(--play-h)),25px);border:1px solid #b5c5c6;
+  border-radius:clamp(9px,calc(2.4 * var(--play-h)),22px);
+  background:radial-gradient(ellipse at 50% 30%,#2c3b39 0%,#152123 48%,#0a1116 100%);
+  box-shadow:0 12px 55px #000b,inset 0 0 0 2px #c7d7d017;overflow:hidden;container-type:size;
+}
+#game .kickoff-header{display:flex;justify-content:center;align-items:center;position:relative;min-height:clamp(25px,calc(5.5 * var(--play-h)),55px)}
+#game .kickoff-header h2{margin:0;padding:0 18%;font-size:clamp(12px,min(calc(3.2 * var(--play-h)),2.8cqw),32px);line-height:1.15;text-align:center;color:#fff;text-shadow:0 2px 6px #000}
+#game .kickoff-exit{position:absolute;right:0;min-width:0;width:auto;padding:3px 8px;min-height:22px;font-size:clamp(9px,1.6cqw,15px)}
+#game .kickoff-lineup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.71fr) minmax(0,1fr);align-items:center;gap:2%;min-height:0;min-width:0}
+#game .kickoff-team{min-width:0;min-height:0;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:clamp(3px,1cqh,9px);justify-items:center;align-items:center}
+#game .kickoff-country{position:relative;width:100%;height:100%;min-height:0;display:grid;place-items:center}
+#game .kickoff-country>img{width:100%;height:100%;object-fit:contain;display:block;min-width:0;min-height:0;filter:drop-shadow(0 3px 8px #0008)}
+#game .kickoff-team[data-winner="true"] .kickoff-country>img{filter:drop-shadow(0 0 8px #81e866) drop-shadow(0 0 3px #8dfd70)}
+#game .kickoff-nick{font-size:clamp(9px,min(2.1cqw,3.8cqh),19px);font-weight:700;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#game .kickoff-die{--die-size:clamp(20px,min(6.6cqw,11cqh),62px);gap:1px;max-width:100%}
+#game .kickoff-die .dice-result{font-size:clamp(9px,min(2.1cqw,3.7cqh),19px);font-weight:800;line-height:1.05;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#game .kickoff-referee{min-height:0;height:100%;min-width:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:clamp(3px,1.2cqh,12px);justify-items:center;align-items:center}
+#game .kickoff-referee img{display:block;width:100%;height:100%;min-height:0;object-fit:contain;filter:drop-shadow(0 4px 10px #0009)}
+#game .kickoff-window .metal-button{height:auto;min-width:0;min-height:clamp(22px,6.6cqh,54px);padding:4px 8px;white-space:normal;line-height:1.1}
+#game #kickoffDraw{width:100%;font-size:clamp(11px,min(3cqw,5.4cqh),26px)}
+#game .kickoff-footer{min-width:0;min-height:0;display:grid;gap:clamp(3px,.9cqh,9px);text-align:center}
+#game .kickoff-footer p{margin:0;line-height:1.15;font-size:clamp(10px,min(2.3cqw,4cqh),22px);overflow-wrap:anywhere}
+#game .kickoff-results{font-weight:900;color:#d9f6be}
+#game .kickoff-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2%;width:min(95%,650px);justify-self:center}
+#game .kickoff-actions button{font-size:clamp(10px,min(2.2cqw,4cqh),21px);width:100%}

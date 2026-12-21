@@ -16,8 +16,8 @@
       cancel();last=null;currentValue=1;
       badge.classList.remove('hidden');
       cube.style.transform=rotation(0,0);
-      caption.textContent='Gotowa do rzutu';
-      caption.setAttribute('aria-label','Kostka gotowa do rzutu, brak wyniku');
+      caption.textContent=tr('Gotowa do rzutu');
+      caption.setAttribute('aria-label',tr('Kostka gotowa do rzutu, brak wyniku'));
     }
     function show(dice,animate=true,onSettled=()=>{}){
       if(!dice||!rotations[dice.value]){reset();return;}

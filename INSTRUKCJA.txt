@@ -295,3 +295,14 @@ v1039 – pięć stref boiska.
 - Start meczu w strefie 3. Całe boisko, grafika, proporcje i układ
   pozostają bez zmian. Nie dodano jeszcze zasad przemieszczania piłki.
 - Cache PWA: v1039.
+
+v1040 – osobne okno losowania rozpoczęcia.
+- Po potwierdzeniu reprezentacji obu uczestników pojawia się okno z
+  kartą sędziego, kartami reprezentacji, dwiema kostkami i LOSUJ.
+- Jeden klik wykonuje oba niezależne rzuty (wspólny stan pokoju).
+  Remis: LOSUJ PONOWNIE; bez kosztu P. Tylko zwycięzca wybiera
+  rozpoczynającego. Komputer wybiera siebie po pokazaniu wyników.
+- Po decyzji okno znika, boisko i pozycja startowa bez zmian.
+- Przed losowaniem ani podczas niego nie wykonujemy rzutów meczowych.
+- Grafika sędziego jest jedynie elementem okna, nie jest częścią talii.
+- Wszystkie komunikaty i przyciski PL/EN. Cache PWA: v1040.
