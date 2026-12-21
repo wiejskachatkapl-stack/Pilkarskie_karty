@@ -83,17 +83,61 @@
     const rolled=(room,slot)=>validRoll(room.lastRolls?.[slot]);
     const bothRolled=room=>rolled(room,0)&&rolled(room,1);
     const pendingBot=room=>Number.isInteger(room.botPending);
-    const canRoll=(room,slot)=>allReady(room)&&!pendingBot(room)&&(!rolled(room,slot)||bothRolled(room));
-    const canReroll=(room,slot)=>allReady(room)&&!pendingBot(room)&&rolled(room,slot)&&room.players[slot]?.points.p>=1;
-    function writeRoll(room,slot,reroll=false){
+    const kickoffRolled=(room,slot)=>validRoll(room.kickoff.rolls[slot]);
+    const kickoffBoth=room=>kickoffRolled(room,0)&&kickoffRolled(room,1);
+    const kickoffTie=room=>kickoffBoth(room)&&room.kickoff.rolls[0]===room.kickoff.rolls[1];
+    function resetKickoff(room){
+      room.rollSeq=Math.max(Number(room.rollSeq)||0,Number(room.dice?.seq)||0);
+      room.dice=null;room.lastRolls=[null,null];room.botPending=null;
+      room.kickoff={phase:'draw',round:1,rolls:[null,null],winner:null,starter:null};
+      room.possession=null;room.firstPlayRoll=true;
+    }
+    function canRoll(room,slot){
+      if(!allReady(room)||pendingBot(room))return false;
+      if(room.kickoff.phase==='draw')return !kickoffRolled(room,slot)||kickoffTie(room);
+      if(room.kickoff.phase!=='started')return false;
+      if(room.firstPlayRoll&&slot!==room.kickoff.starter)return false;
+      return !rolled(room,slot)||bothRolled(room);
+    }
+    const canReroll=(room,slot)=>allReady(room)&&room.kickoff.phase==='started'&&!pendingBot(room)&&rolled(room,slot)&&room.players[slot]?.points.p>=1;
+    function writeRoll(room,slot,reroll=false,kind='play'){
       const player=room.players[slot];
       const result=1+Math.floor(random()*6);
-      room.dice={value:result,nick:player.nick,slot,seq:(Number(room.dice?.seq)||0)+1,reroll};
-      room.lastRolls=room.lastRolls||[null,null];
-      room.lastRolls[slot]=result;
+      room.rollSeq=Math.max(Number(room.rollSeq)||0,Number(room.dice?.seq)||0)+1;
+      room.dice={value:result,nick:player.nick,slot,seq:room.rollSeq,reroll,kind};
+      if(kind==='kickoff')room.kickoff.rolls[slot]=result;
+      else{
+        room.lastRolls=room.lastRolls||[null,null];
+        room.lastRolls[slot]=result;room.firstPlayRoll=false;
+      }
       room.notice=player.nick+(reroll?' powtórzył rzut: ':' wyrzucił ')+result+'.';
     }
+    function completeKickoff(room,starter){
+      room.kickoff.phase='started';room.kickoff.starter=starter;
+      room.possession=starter;room.firstPlayRoll=true;
+      room.lastRolls=[null,null];room.botPending=null;
+      room.notice=room.players[starter].nick+' rozpoczyna mecz.';
+      // Komputer może wykonać pierwszy zwykły rzut, jeśli został wybrany.
+      if(room.players[starter].isComputer)room.botPending=room.dice.seq;
+    }
+    function resolveKickoff(room){
+      if(!kickoffBoth(room)||kickoffTie(room))return;
+      const winner=room.kickoff.rolls[0]>room.kickoff.rolls[1]?0:1;
+      room.kickoff.winner=winner;room.kickoff.phase='choose';
+      if(room.players[winner].isComputer)completeKickoff(room,winner);
+    }
+    function doKickoffRoll(room,slot){
+      if(kickoffTie(room)){
+        room.kickoff.round++;room.kickoff.rolls=[null,null];
+      }
+      room.players.forEach(p=>{p.teamLocked=true;});
+      writeRoll(room,slot,false,'kickoff');
+      resolveKickoff(room);
+      if(room.kickoff.phase==='draw'&&!kickoffRolled(room,1-slot)&&room.players[1-slot]?.isComputer)
+        room.botPending=room.dice.seq;
+    }
     function rerollFor(room,slot){
+      if(room.kickoff.phase!=='started')throw Error('Przewalanie jest dostępne dopiero po rozpoczęciu meczu.');
       if(!rolled(room,slot))throw Error('Najpierw wykonaj swój rzut.');
       if(room.players[slot].points.p<1)throw Error('Brak punktów przewalania.');
       if(!canReroll(room,slot))throw Error('Poczekaj na zakończenie rzutu przeciwnika.');
@@ -184,6 +228,9 @@
         for(const [player,target] of targets)fillHand(room,player,target);
       }
       if(discardUnseenCards(room))changed=true;
+      if(!room.kickoff||!['draw','choose','started'].includes(room.kickoff.phase)){
+        resetKickoff(room);changed=true;
+      }
       for(let i=0;i<room.players.length;i++){
         const player=room.players[i];if(!player)continue;
         if(ensurePoints(player,i))changed=true;
@@ -208,6 +255,9 @@
         teams:room.players.map(teamWithPoints),
         readyToPlay:allReady(room),
         canChangeTeam:!room.players[slot].teamLocked,
+        kickoff:room.kickoff,
+        possession:room.possession,
+        canChooseStarter:allReady(room)&&room.kickoff.phase==='choose'&&room.kickoff.winner===slot,
         canRoll:canRoll(room,slot),
         canReroll:canReroll(room,slot),
         pendingComputerRoll:Number.isInteger(room.botPending)?room.botPending:null,
@@ -220,7 +270,7 @@
         const nick=nickOf(data.nick);let code;
         do{code=randomString(5,alphabet);}while(load(code));
         const room={code,cardVersion:CARD_VERSION,cardTypes:signature,players:[newPlayer(nick,0),null],deck:[],discarded:[],score:[0,0],ball:3,dice:null,lastRolls:[null,null],botPending:null,notice:'Oczekiwanie na drugiego gracza.'};
-        refillDeck(room);fillHand(room,room.players[0]);
+        resetKickoff(room);refillDeck(room);fillHand(room,room.players[0]);
         save(room);return credentials(room,0);
       }
       if(action==='join'){
@@ -260,34 +310,46 @@
       }else if(action==='draw'){
         if(!room.players.every(p=>p?.teamReady===true))throw Error('Poczekaj na wybór reprezentacji przez obu graczy.');
         if(player.hand.length>=CARD_LIMIT)throw Error('Masz już 5 kart.');
+        if(room.kickoff.phase!=='started')throw Error('Najpierw ustal, kto rozpoczyna mecz.');
         if(!dealOne(room,player))throw Error('Talia jest pusta.');
         room.notice=player.nick+' dobrał kartę.';
       }else if(action==='roll'){
         if(!allReady(room))throw Error('Poczekaj na wybór reprezentacji przez obu graczy.');
         if(pendingBot(room))throw Error('Poczekaj na rzut komputera.');
-        if(!canRoll(room,slot))throw Error('Poczekaj na pierwszy rzut przeciwnika lub użyj przewalania.');
-        // W obecnym teście jedna para obejmuje po jednym zwykłym rzucie.
-        // Następny zwykły rzut po zakończeniu pary otwiera nową parę.
-        if(bothRolled(room))room.lastRolls=[null,null];
-        room.players.forEach(p=>{p.teamLocked=true;});
-        writeRoll(room,slot);
-        if(room.players[1-slot]?.isComputer===true)room.botPending=room.dice.seq;
+        if(!canRoll(room,slot)){
+          if(room.kickoff.phase==='choose')throw Error('Najpierw ustal, kto rozpoczyna mecz.');
+          if(room.kickoff.phase==='draw')throw Error('Poczekaj na rzut przeciwnika.');
+          if(room.firstPlayRoll)throw Error('Poczekaj na rzut drużyny rozpoczynającej.');
+          throw Error('Poczekaj na pierwszy rzut przeciwnika lub użyj przewalania.');
+        }
+        if(room.kickoff.phase==='draw')doKickoffRoll(room,slot);
+        else{
+          if(bothRolled(room))room.lastRolls=[null,null];
+          room.players.forEach(p=>{p.teamLocked=true;});
+          writeRoll(room,slot);
+          if(room.players[1-slot]?.isComputer&&!rolled(room,1-slot))room.botPending=room.dice.seq;
+        }
+      }else if(action==='chooseStarter'){
+        if(!allReady(room)||room.kickoff.phase!=='choose'||room.kickoff.winner!==slot)
+          throw Error('Tylko zwycięzca losowania decyduje, kto zaczyna.');
+        if(data.afterSeq!==room.dice?.seq)throw Error('Wynik rzutu się zmienił. Spróbuj ponownie.');
+        if(data.startingSlot!==0&&data.startingSlot!==1)throw Error('Wybierz drużynę rozpoczynającą.');
+        completeKickoff(room,data.startingSlot);
       }else if(action==='reroll'){
         if(!allReady(room))throw Error('Poczekaj na wybór reprezentacji przez obu graczy.');
-        // Stare kliknięcie z innej karty lub podwójne wywołanie nie może
-        // zużyć punktu na kolejny rzut. Nowa decyzja wymaga aktualnego seq.
         if(data.afterSeq!==room.dice?.seq)throw Error('Wynik rzutu się zmienił. Spróbuj ponownie.');
         rerollFor(room,slot);
       }else if(action==='computerRoll'){
-        const bot=room.players[1-slot];
+        const botSlot=1-slot,bot=room.players[botSlot];
         if(!bot?.isComputer||!allReady(room))throw Error('Brak komputera w meczu.');
         if(!pendingBot(room)||data.afterSeq!==room.botPending)return snapshot(room,slot);
-        writeRoll(room,1-slot);
         room.botPending=null;
+        if(room.kickoff.phase==='draw')doKickoffRoll(room,botSlot);
+        else if(room.kickoff.phase==='started')writeRoll(room,botSlot);
       }else if(action==='leave'){
         room.players[slot]=null;room.notice=player.nick+' opuścił pokój.';
         if(room.players[1-slot]?.isComputer)room.players[1-slot]=null;
-        if(room.players.some(Boolean)){room.lastRolls=[null,null];room.botPending=null;refillDeck(room);save(room);}else storage.removeItem(roomKey(room.code));
+        if(room.players.some(Boolean)){resetKickoff(room);refillDeck(room);save(room);}else storage.removeItem(roomKey(room.code));
         return {ok:true};
       }else throw Error('Nieznana operacja.');
       save(room);return snapshot(room,slot);

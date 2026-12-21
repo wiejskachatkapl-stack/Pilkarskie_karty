@@ -271,3 +271,16 @@ v1037 – warunek 1: przewalanie (P).
 - Komputer posiada P; strategię samodzielnych powtórzeń określimy
   wraz z kolejnymi zasadami. Na razie komputer wykonuje zwykły rzut.
 - Cache PWA: v1037; grafiki i talia bez zmian.
+
+
+v1038 – losowanie rozpoczęcia meczu.
+- Po wyborze drużyn obie rzucają zwykłą kostką; wyższy wynik wygrywa.
+  Przy remisie obie rzucają ponownie, bez kosztu P.
+- Zwycięzca wybiera siebie lub przeciwnika jako rozpoczynającego.
+  Przeciwnik widzi wynik i oczekuje na decyzję. Komputer, gdy wygra,
+  wybiera siebie. Wybór zapisuje się w stanie pokoju wraz z posiadaniem
+  piłki; pierwszy zwykły rzut należy do wybranej drużyny.
+- Rzuty losowania są osobne od rzutów meczowych i nie zużywają P.
+  Przewalanie aktywuje się dopiero po pierwszym własnym rzucie meczowym.
+- Istniejące pokoje przechodzą przez losowanie z zachowaniem kart,
+  punktów i wyniku. Cache PWA: v1038.

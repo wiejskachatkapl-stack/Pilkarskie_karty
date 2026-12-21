@@ -48,12 +48,27 @@ function clearComputerTimer(){
   if(computerTimer!==null)clearTimeout(computerTimer);
   computerTimer=null;scheduledComputerSeq=null;
 }
+function teamLabel(next,slot){return countryName(next.teams[slot]);}
+function updateKickoffChoice(){
+  if(!state)return;
+  const k=state.kickoff;
+  const show=k?.phase==='choose'&&!diceView.rolling();
+  el('kickoffChoice').classList.toggle('hidden',!show);
+  const own=show&&state.canChooseStarter;
+  el('kickoffActions').classList.toggle('hidden',!own);
+  el('kickoffOwn').disabled=!own||busy;el('kickoffOther').disabled=!own||busy;
+  if(!show)return;
+  el('kickoffResults').textContent=teamLabel(state,0)+' '+k.rolls[0]+' : '+k.rolls[1]+' '+teamLabel(state,1);
+  el('kickoffDecision').textContent=own?tr('Wygrywasz losowanie. Kto zaczyna?'):teamLabel(state,k.winner)+(lang==='en'?' is choosing who starts.':' wybiera, kto zaczyna.');
+}
 function updateGameButtons(){
   if(!state)return;
-  el('draw').disabled=busy||state.hand.length===5||state.deckCount===0;
-  const locked=busy||diceView.rolling();
+  const locked=busy||diceView.rolling(),kickoff=state.kickoff?.phase!=='started';
+  el('draw').disabled=busy||kickoff||state.hand.length===5||state.deckCount===0;
+  el('roll').textContent=state.kickoff?.phase==='draw'?tr('LOSUJ ROZPOCZĘCIE'):tr('RZUĆ KOSTKĄ');
   el('roll').disabled=locked||!state.canRoll;
   el('reroll').disabled=locked||!state.canReroll;
+  updateKickoffChoice();
 }
 function planComputerRoll(delay=1800){
   const seq=state?.pendingComputerRoll;
@@ -61,6 +76,7 @@ function planComputerRoll(delay=1800){
     clearComputerTimer();return;
   }
   if(computerTimer!==null&&scheduledComputerSeq===seq)return;
+  if(delay===1800&&state.kickoff?.phase==='started'&&state.dice?.kind==='kickoff')delay=3000;
   clearComputerTimer();scheduledComputerSeq=seq;
   const token=session.token;
   computerTimer=setTimeout(async()=>{
@@ -71,6 +87,17 @@ function planComputerRoll(delay=1800){
   },delay);
 }
 function settledNotice(next,rollNotice){
+  const k=next.kickoff;
+  if(k&&(k.phase!=='started'||next.dice?.kind==='kickoff')){
+    const own=k.rolls[next.slot],other=k.rolls[1-next.slot];
+    const results=(own!=null&&other!=null)?own+' : '+other+' · ':'';
+    if(k.phase==='started')return results+tr('Rozpoczyna:')+' '+teamLabel(next,k.starter);
+    if(k.phase==='choose')return results+tr('Wygrywa losowanie:')+' '+teamLabel(next,k.winner);
+    if(own!=null&&other!=null&&own===other)return results+tr('Remis! Ponów losowanie.');
+    if(own==null&&other==null)return tr('Losowanie rozpoczęcia meczu');
+    if(own==null)return tr('Losowanie rozpoczęcia')+' · '+tr('Twój rzut');
+    return tr('Twój rzut:')+' '+own+' · '+tr('Czekaj na przeciwnika');
+  }
   if(!rollNotice)return next.notice||'';
   const player=next.lastRolls?.[next.slot],bot=next.lastRolls?.[1-next.slot];
   if(player!=null&&bot!=null)return (lang==='en'?'Your roll: ':'Twój rzut: ')+player+'  ·  '+(computerOpponent(next)?tr('Komputer'):next.players[1-next.slot].nick)+': '+bot;
@@ -127,12 +154,12 @@ function render(next,animateDice=true){
   el('ball').style.top=({1:86.5,2:69,3:49.8,4:30.8,5:13.2}[next.ball]||49.8)+'%';
   const rollNotice=next.dice&&next.notice===next.dice.nick+(next.dice.reroll?' powtórzył rzut: ':' wyrzucił ')+next.dice.value+'.';
   diceView.show(next.dice,animateDice,()=>{
-    if(state?.dice&&diceView.matches(state.dice)&&state.notice===next.notice&&rollNotice){
+    if(state?.dice&&diceView.matches(state.dice)&&state.notice===next.notice&&(rollNotice||state.dice.kind==='kickoff')){
       message(settledNotice(state,rollNotice));
     }
     updateGameButtons();
   });
-  message(diceView.rolling()&&rollNotice?next.dice.nick+' rzuca kostką…':settledNotice(next,rollNotice));
+  message(diceView.rolling()&&(rollNotice||next.dice?.kind==='kickoff')?next.dice.nick+' rzuca kostką…':settledNotice(next,rollNotice));
   updateGameButtons();planComputerRoll();
 }
 let currentView='lobby';
@@ -192,7 +219,7 @@ async function start(action){
 }
 async function act(action,data={}){
   if(busy||!session)return false;
-  busy=true;el('draw').disabled=true;el('roll').disabled=true;el('reroll').disabled=true;
+  busy=true;el('draw').disabled=true;el('roll').disabled=true;el('reroll').disabled=true;el('kickoffOwn').disabled=true;el('kickoffOther').disabled=true;
   try{const response=await api(action,{...session,...data});busy=false;applyRoomState(response);return true;}
   catch(e){try{applyRoomState(await api('state',session),false);}catch{}message(e.message);return false;}
   finally{busy=false;updateGameButtons();}
@@ -379,6 +406,8 @@ el('join').addEventListener('click',()=>start('join'));
 el('draw').addEventListener('click',()=>{if(!el('draw').disabled)void act('draw');});
 el('roll').addEventListener('click',()=>{if(!el('roll').disabled)void act('roll');});
 el('reroll').addEventListener('click',()=>{if(!el('reroll').disabled)void act('reroll',{afterSeq:state.dice?.seq});});
+el('kickoffOwn').addEventListener('click',()=>{if(state?.canChooseStarter&&!el('kickoffOwn').disabled)void act('chooseStarter',{startingSlot:state.slot,afterSeq:state.dice?.seq});});
+el('kickoffOther').addEventListener('click',()=>{if(state?.canChooseStarter&&!el('kickoffOther').disabled)void act('chooseStarter',{startingSlot:1-state.slot,afterSeq:state.dice?.seq});});
 el('exit').addEventListener('click',async()=>{
   if(busy||!confirm(tr('Opuścić pokój?')))return;
   busy=true;clearComputerTimer();

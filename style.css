@@ -497,3 +497,20 @@ html[lang=en] .mode-world::after{font-size:3.3cqw}
 #game .play-controls{grid-template-rows:minmax(0,40fr) minmax(0,39fr) minmax(0,21fr)}
 #game .roll-zone{grid-template-rows:minmax(0,1fr) auto auto}
 #game .roll-zone .rail-button{height:clamp(20px,calc(5.5 * var(--play-h)),54px)}
+
+/* v1038: wybór rozpoczynającego, wyświetlany na boisku tylko po losowaniu. */
+#game .pitch{position:relative}
+#game .kickoff-choice{
+  position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:90%;max-width:96%;padding:clamp(7px,calc(2 * var(--play-h)),20px);
+  display:grid;gap:clamp(5px,calc(1.2 * var(--play-h)),12px);
+  border:1px solid #c5d9c9;border-radius:12px;
+  background:linear-gradient(180deg,#172d24fa,#0a1714fa);box-shadow:0 6px 26px #000b;text-align:center;
+}
+#game .kickoff-choice.hidden{display:none}
+#game .kickoff-choice h2{margin:0;color:#d9f6be;font-size:clamp(10px,min(calc(3.2 * var(--play-h)),calc(2.2 * var(--play-w))),24px);line-height:1.15}
+#game .kickoff-choice p{margin:0;font-size:clamp(10px,min(calc(2.5 * var(--play-h)),calc(1.6 * var(--play-w))),18px);line-height:1.3;overflow-wrap:anywhere}
+#game .kickoff-results{font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
+#game .kickoff-actions{display:grid;grid-template-columns:1fr;gap:clamp(4px,calc(.8 * var(--play-h)),9px)}
+#game .kickoff-actions.hidden{display:none}
+#game .kickoff-actions button{width:100%;min-width:0;min-height:clamp(24px,calc(6 * var(--play-h)),58px);height:auto;padding:5px;font-size:clamp(10px,min(calc(2.7 * var(--play-h)),calc(1.7 * var(--play-w))),20px);white-space:normal;line-height:1.1}
