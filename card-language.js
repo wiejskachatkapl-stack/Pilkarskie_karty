@@ -1,6 +1,6 @@
 'use strict';
-// English card faces are localized in place, without changing original art,
-// flags, coats of arms, card IDs, badge values, or the physical deck.
+// Card overlays: English titles and live national team points. Original
+// art, flags, coats of arms and the physical deck remain unchanged.
 (function(root){
   const faces=Object.freeze({
     'obrona-1':['DEFENCE',79.8,94.0,16.0],
@@ -88,17 +88,16 @@
     const n=root.document.createElement(tag);n.className=klass;
     if(content!==undefined)n.textContent=content;return n;
   }
-  function attach(img,kind,key,content){
-    if(lang!=='en')return;
+  function attach(img,kind,key,content,update){
     const parent=img.parentElement;if(!parent)return;
     observe();
     const old=elements.get(img);
-    if(old&&old.key===key){schedule();return;}
+    if(old&&old.key===key){update?.(old.layer);schedule();return;}
     if(old){old.layer.remove();observer?.unobserve(img);}
     parent.classList.add('localized-card-host');
     const layer=node('span','localized-face '+kind);
     layer.setAttribute('aria-hidden','true');layer.hidden=true;
-    content(layer);parent.append(layer);
+    content(layer);update?.(layer);parent.append(layer);
     elements.set(img,{layer,key});observer?.observe(img);
     if(!old){img.addEventListener('load',schedule);img.addEventListener('error',schedule);}
     schedule();
@@ -117,20 +116,34 @@
       layer.append(plate);
     });
   }
+  const POINT_KEYS=['a','o','p'];
+  function pointLabel(card){
+    const labels=['A',lang==='en'?'D':'O','P'];
+    return POINT_KEYS.map((key,i)=>labels[i]+': '+(card.points?.[key]??'—')).join(' · ');
+  }
   function country(img,card){
-    if(lang!=='en')return;
     const name=countryName(card),display=lines(name);
-    attach(img,'localized-country',card.id,layer=>{
-      const header=node('span','localized-country-header');
-      const nameNode=node('span','localized-country-name',display);
-      let longest=Math.max(...display.split('\n').map(s=>s.length));
-      const size=Math.min(display.includes('\n')?5.4:7.7,120/Math.max(1,longest));
-      nameNode.style.setProperty('--country-size',size+'cqw');
-      header.append(nameNode,node('span','localized-country-continent',tr(card.continent).toUpperCase()));
-      layer.append(header,node('span','localized-country-defence','D'));
+    attach(img,'localized-country',lang+'|'+card.id,layer=>{
+      if(lang==='en'){
+        const header=node('span','localized-country-header');
+        const nameNode=node('span','localized-country-name',display);
+        let longest=Math.max(...display.split('\n').map(s=>s.length));
+        const size=Math.min(display.includes('\n')?5.4:7.7,120/Math.max(1,longest));
+        nameNode.style.setProperty('--country-size',size+'cqw');
+        header.append(nameNode,node('span','localized-country-continent',tr(card.continent).toUpperCase()));
+        layer.append(header,node('span','localized-country-defence','D'));
+      }
+      // Trzy zwykłe elementy HTML, wyrównane do pustych pól na grafice.
+      for(const field of POINT_KEYS)layer.append(node('span','country-point country-point-'+field));
+    },layer=>{
+      for(const field of POINT_KEYS){
+        const point=layer.querySelector('.country-point-'+field);
+        const value=String(card.points?.[field]??'—');
+        if(point&&point.textContent!==value)point.textContent=value;
+      }
     });
   }
-  const api=Object.freeze({faces,descriptions,metrics,lines,match,country});
+  const api=Object.freeze({faces,descriptions,metrics,lines,match,country,pointLabel});
   if(typeof module==='object'&&module.exports)module.exports=api;
   else root.CardLanguage=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

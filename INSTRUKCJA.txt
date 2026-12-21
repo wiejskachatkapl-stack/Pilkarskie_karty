@@ -244,3 +244,16 @@ v1035 – sześć ukrytych kart poza rozgrywką.
   ręce, wynik i piłkę; po aktualizacji wyłącza sześć kart tylko raz.
 - To nadal lokalny tryb testowy. Zamknij wszystkie stare karty/PWA,
   wgraj aktualizację i otwórz grę online. Cache PWA: v1035.
+
+
+v1036 – dynamiczne punkty reprezentacji.
+- Wszystkie 231 reprezentacji mają dokładne początkowe A/O/P z kolumn
+  F (atak), G (obrona), H (przewalanie) arkusza Reprezentacje(1).xlsx.
+- Wartości wyświetlane są jako elementy HTML w pustych polach kart PL/EN
+  (w EN obrona D). Grafiki pozostają niezmienione.
+- Mecz przechowuje niezależne, zmienne punkty każdego uczestnika w stanie
+  pokoju, a katalog zachowuje wartości startowe. Nowy mecz lub wybór
+  innej reprezentacji pobiera jej wartości początkowe. Odświeżenie
+  zachowuje bieżący stan. Nie dodano jeszcze reguł zmiany punktów.
+- Dotychczasowy stan pokoju, talia 24, odrzucone karty i wynik bez zmian.
+- Cache PWA: v1036.

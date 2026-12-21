@@ -89,7 +89,7 @@ function render(next,animateDice=true){
     CardLanguage.country(image,country);
     const own=i===next.slot;
     button.disabled=!own;button.title=own?(lang==='en'?'Change team: ':'Zmień reprezentację: ')+countryName(country):countryName(country);
-    button.setAttribute('aria-label',button.title);
+    button.setAttribute('aria-label',button.title+' · '+CardLanguage.pointLabel(country));
     change.classList.toggle('hidden',!own);
     el('leagueTeam'+i).textContent=countryName(country);
   }
@@ -257,7 +257,7 @@ function renderSetup(){
   const frag=document.createDocumentFragment();
   for(const country of items){
     const button=document.createElement('button');button.type='button';button.className='setup-country-card';
-    button.setAttribute('aria-label',countryName(country));button.setAttribute('aria-pressed',String(selectedTeam===country.id));
+    button.setAttribute('aria-label',countryName(country)+' · '+CardLanguage.pointLabel(country));button.setAttribute('aria-pressed',String(selectedTeam===country.id));
     button.dataset.teamId=country.id;button.disabled=busy;
     const img=document.createElement('img');img.src=country.image;img.alt=countryName(country);img.draggable=false;
     button.append(img);CardLanguage.country(img,country);frag.append(button);
@@ -341,7 +341,9 @@ function filterCountries(){
     button.dataset.teamId=country.id;button.setAttribute('aria-pressed',String(selected===country.id));
     const img=document.createElement('img');img.src=country.image;img.alt='';img.loading='lazy';img.decoding='async';img.draggable=false;
     const name=document.createElement('span');name.textContent=countryName(country);
-    button.append(img,name);CardLanguage.country(img,country);frag.append(button);
+    const shown=country.id===selected?state.teams[state.slot]:country;
+    button.setAttribute('aria-label',countryName(shown)+' · '+CardLanguage.pointLabel(shown));
+    button.append(img,name);CardLanguage.country(img,shown);frag.append(button);
   }
   countryGrid.replaceChildren(frag);
   countryGrid.scrollTop=0;

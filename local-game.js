@@ -6,6 +6,25 @@
   function createStore(storage, random = Math.random, scope = 'pgk-local-v1002:', availableTypes = matchCards.list.map(card=>card.type)) {
     const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     const teamOf=(player,slot)=>catalog.get(player?.teamId)||catalog.get(catalog.defaults[slot]);
+    const POINT_KEYS=['a','o','p'];
+    function ensurePoints(player,slot){
+      // Wartości bazowe są niezmienne w katalogu. Zmienna kopia należy
+      // do reprezentacji wybranej przez danego uczestnika tego meczu.
+      const team=teamOf(player,slot);
+      const old=player.pointsTeamId===team.id&&player.points&&typeof player.points==='object'?player.points:null;
+      const points=Object.fromEntries(POINT_KEYS.map(k=>[k,Number.isFinite(old?.[k])?old[k]:team.points[k]]));
+      const changed=player.pointsTeamId!==team.id||POINT_KEYS.some(k=>!old||old[k]!==points[k]);
+      if(changed){player.pointsTeamId=team.id;player.points=points;}
+      return changed;
+    }
+    function assignTeam(player,slot,teamId){
+      player.teamId=teamId;
+      ensurePoints(player,slot);
+    }
+    function teamWithPoints(player,slot){
+      const team=teamOf(player,slot);
+      return {...team,points:{...(player?.pointsTeamId===team.id?player.points:team.points)}};
+    }
     // Talia wspólna: 40 fizycznych egzemplarzy, 26 wzorów graficznych.
     // Kopie tego samego wzoru mają osobne identyfikatory i są tasowane bez zwracania.
     const CARD_VERSION=6;
@@ -58,7 +77,7 @@
     function fillHand(room,player,target=CARD_LIMIT){
       while(player.hand.length<target&&room.deck.length)dealOne(room,player);
     }
-    function newPlayer(nick,slot){return {nick,teamId:catalog.defaults[slot],teamReady:false,token:randomString(40,'0123456789abcdef'),hand:[]};}
+    function newPlayer(nick,slot){const player={nick,teamId:catalog.defaults[slot],teamReady:false,token:randomString(40,'0123456789abcdef'),hand:[]};ensurePoints(player,slot);return player;}
     const allReady=room=>room.players.every(p=>p?.teamReady===true);
     function discardUnseenCards(room){
       // Po rozdaniu obu rąk losowo usuwamy sześć fizycznych egzemplarzy.
@@ -82,7 +101,7 @@
       const candidates=catalog.list.filter(team=>team.id!==own);
       const chosen=candidates[Math.floor(random()*candidates.length)];
       const computer=newPlayer('Komputer',other);
-      computer.isComputer=true;computer.teamId=chosen.id;computer.teamReady=true;
+      computer.isComputer=true;assignTeam(computer,other,chosen.id);computer.teamReady=true;
       room.players[other]=computer;fillHand(room,computer);discardUnseenCards(room);
       room.botPending=null;
       room.notice='Komputer wybrał reprezentację: '+chosen.name+'.';
@@ -141,6 +160,7 @@
         for(const [player,target] of targets)fillHand(room,player,target);
       }
       if(discardUnseenCards(room))changed=true;
+      for(let i=0;i<room.players.length;i++)if(room.players[i]&&ensurePoints(room.players[i],i))changed=true;
       return changed;
     }
     function locate(session) {
@@ -157,7 +177,7 @@
     function snapshot(room,slot) {
       return {code:room.code,slot,nick:room.players[slot].nick,
         players:room.players.map((p,i)=>p?{nick:p.nick,team:teamOf(p,i).name,teamId:teamOf(p,i).id,handCount:p.hand.length,teamReady:p.teamReady===true,isComputer:p.isComputer===true}:null),
-        teams:room.players.map(teamOf),
+        teams:room.players.map(teamWithPoints),
         readyToPlay:allReady(room),
         pendingComputerRoll:Number.isInteger(room.botPending)?room.botPending:null,
         lastRolls:room.lastRolls||[null,null],
@@ -188,7 +208,7 @@
         const team=catalog.get(data.teamId);
         if(!team)throw Error('Nie znaleziono reprezentacji.');
         if(room.players.every(p=>p?.teamReady===true))throw Error('Mecz już się rozpoczął.');
-        player.teamId=team.id;player.teamReady=true;
+        assignTeam(player,slot,team.id);player.teamReady=true;
         if(data.withComputer===true&&!room.players[1-slot]){
           addComputer(room,slot);
         }else{
@@ -203,7 +223,7 @@
       }else if(action==='setTeam'){
         const team=catalog.get(data.teamId);
         if(!team)throw Error('Nie znaleziono reprezentacji.');
-        player.teamId=team.id;
+        assignTeam(player,slot,team.id);
         room.notice=player.nick+' wybrał reprezentację: '+team.name+'.';
       }else if(action==='draw'){
         if(!room.players.every(p=>p?.teamReady===true))throw Error('Poczekaj na wybór reprezentacji przez obu graczy.');

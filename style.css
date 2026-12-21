@@ -468,3 +468,26 @@ html[lang=en] .mode-hit::after{
   -webkit-text-stroke:.035cqw #dce1e6;
 }
 html[lang=en] .mode-world::after{font-size:3.3cqw}
+
+/* v1036: Live A/O/P (A/D/P in EN), placed in the existing empty fields.
+   Each field scales with the actual visible 960 x 750 card, not the viewport. */
+.localized-country .country-point{
+  position:absolute;
+  top:82%;
+  height:10.6%;
+  width:21.5%;
+  transform:translateX(-50%);
+  display:grid;
+  place-items:center;
+  text-align:center;
+  font:800 7.7cqw/1 Arial,Helvetica,sans-serif;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:0;
+  white-space:nowrap;
+  color:#fff;
+  text-shadow:0 .22cqw .15cqw #000;
+  pointer-events:none;
+}
+.localized-country .country-point-a{left:22.75%}
+.localized-country .country-point-o{left:50.05%}
+.localized-country .country-point-p{left:77.35%}
