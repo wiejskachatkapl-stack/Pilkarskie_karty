@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" data-preview-language="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mundial — English cards</title>
+<link rel="stylesheet" href="./style.css?v=1033">
+<style>
+html{height:auto;overflow:auto}body{height:auto;min-height:100vh;overflow:auto;background:#111b20;color:#fff;padding:20px;font-family:Arial,sans-serif}
+main{width:min(1400px,100%);margin:auto;height:auto;display:block}
+header{margin-bottom:20px} header h1{margin:0 0 8px} header a{color:#c3efad}
+h2{margin:26px 0 12px}.preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.preview-country{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.preview-card{position:relative;min-width:0;aspect-ratio:2/3}
+.preview-country .preview-card{aspect-ratio:960/750}
+.preview-card img{width:100%;height:100%;display:block;object-fit:contain}
+.preview-card img.palette-loading{opacity:0}
+@media(max-width:500px){body{padding:10px}.preview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+</style>
+<script defer src="./i18n.js?v=1033"></script>
+<script defer src="./countries.js?v=1033"></script>
+<script defer src="./match-cards.js?v=1033"></script>
+<script defer src="./card-palette.js?v=1033"></script>
+<script defer src="./card-language.js?v=1033"></script>
+</head>
+<body>
+<main>
+<header><h1>Mundial — English cards</h1><a href="./index.html">Back to game</a></header>
+<h2>Match cards</h2><section id="matchPreview" class="preview-grid"></section>
+<h2>National team cards</h2><section id="countryPreview" class="preview-grid preview-country"></section>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  function card(container,definition,country){
+    const wrapper=document.createElement('div');wrapper.className='preview-card';
+    const img=document.createElement('img');img.alt=country?countryName(definition):tr(definition.name);img.draggable=false;
+    wrapper.append(img);container.append(wrapper);
+    if(country){img.loading='lazy';img.src=definition.image;CardLanguage.country(img,definition);}
+    else{CardLanguage.match(img,definition);CardPalette.setImage(img,definition);}
+  }
+  for(const definition of MatchCardCatalog.list)card(document.getElementById('matchPreview'),definition,false);
+  for(const definition of CountryCatalog.list)card(document.getElementById('countryPreview'),definition,true);
+});
+</script>
+</body>
+</html>

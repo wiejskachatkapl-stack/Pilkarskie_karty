@@ -214,3 +214,14 @@ TEST GRY:
   Nie ma jeszcze automatycznych tur, punktacji A/O/P ani działającej ligi.
 
 Node.js i plik START_SERWERA.bat nie są tutaj potrzebne.
+
+v1033 — angielska wersja kart
+- PL/EN na pierwszym ekranie wybiera również język wszystkich kart.
+- W EN: 26 rodzajów kart meczowych (40 egzemplarzy) i 231 reprezentacji.
+- Angielskie nazwy i opisy są osadzone w polach oryginalnej grafiki.
+  Oznaczenie obrony O zmienia się na D (Defence); A oraz P bez zmian.
+- Bez zmian: oryginalne grafiki, flagi, godła, rewers, wartości, liczebność
+  i mechanika talii. Polska wersja używa pierwotnych, nietkniętych grafik.
+- Osobny podgląd wszystkich kart EN: podglad-kart-en.html (otwórz z serwera
+  lub GitHub Pages; nie zmienia zapisanego języka gry).
+- Aktualizacja cache PWA do v1033.

@@ -86,6 +86,7 @@ function render(next,animateDice=true){
     const image=el('teamImage'+i),button=el('teamButton'+i),change=el('teamChange'+i);
     if(image.getAttribute('src')!==country.image)image.src=country.image;
     image.alt=countryName(country);
+    CardLanguage.country(image,country);
     const own=i===next.slot;
     button.disabled=!own;button.title=own?(lang==='en'?'Change team: ':'Zmień reprezentację: ')+countryName(country):countryName(country);
     button.setAttribute('aria-label',button.title);
@@ -103,7 +104,7 @@ function render(next,animateDice=true){
         slot.classList.add('filled','graphic');
         const image=document.createElement('img');image.className='hand-card-art';image.alt=tr(artwork.name);image.title=tr(artwork.name);
         image.draggable=false;
-        slot.append(image);if(lang==='en'){const label=document.createElement('span');label.className='english-card-label';label.textContent=tr(artwork.name);slot.append(label);}
+        slot.append(image);CardLanguage.match(image,artwork);slot.title=image.title;slot.setAttribute("aria-label",image.title);
         image.addEventListener('error',()=>{
           if(!slot.isConnected)return;
           slot.classList.remove('graphic');
@@ -239,7 +240,7 @@ function renderSetup(){
   el('setupConfirm').disabled=busy||!selectedTeam||waiting;
   if(waiting){
     const team=state.teams[state.slot];
-    el('waitingImage').src=team.image;el('waitingImage').alt=countryName(team);el('waitingCountry').textContent=countryName(team);
+    if(el('waitingImage').getAttribute('src')!==team.image)el('waitingImage').src=team.image;el('waitingImage').alt=countryName(team);CardLanguage.country(el('waitingImage'),team);el('waitingCountry').textContent=countryName(team);
     el('waitingOpponent').textContent=opponent?opponent.nick+(lang==='en'?' is choosing a team…':' wybiera swoją reprezentację…'):tr('Oczekiwanie na drugiego gracza…');
     el('waitingDetail').textContent=opponent?tr('Mecz rozpocznie się automatycznie po zatwierdzeniu wyboru.'):tr('Przekaż kod pokoju drugiemu graczowi i otwórz grę w drugiej karcie tej samej przeglądarki.');
     el('setupStatus').textContent=tr('Twój wybór został zatwierdzony.');
@@ -259,7 +260,7 @@ function renderSetup(){
     button.setAttribute('aria-label',countryName(country));button.setAttribute('aria-pressed',String(selectedTeam===country.id));
     button.dataset.teamId=country.id;button.disabled=busy;
     const img=document.createElement('img');img.src=country.image;img.alt=countryName(country);img.draggable=false;
-    button.append(img);if(lang==='en'){const label=document.createElement('span');label.className='english-country-label';label.textContent=countryName(country);button.append(label);}frag.append(button);
+    button.append(img);CardLanguage.country(img,country);frag.append(button);
   }
   if(!items.length){const empty=document.createElement('p');empty.className='setup-empty';empty.textContent=tr('Nie znaleziono reprezentacji.');frag.append(empty);}
   el('setupCards').replaceChildren(frag);
@@ -340,7 +341,7 @@ function filterCountries(){
     button.dataset.teamId=country.id;button.setAttribute('aria-pressed',String(selected===country.id));
     const img=document.createElement('img');img.src=country.image;img.alt='';img.loading='lazy';img.decoding='async';img.draggable=false;
     const name=document.createElement('span');name.textContent=countryName(country);
-    button.append(img,name);frag.append(button);
+    button.append(img,name);CardLanguage.country(img,country);frag.append(button);
   }
   countryGrid.replaceChildren(frag);
   countryGrid.scrollTop=0;

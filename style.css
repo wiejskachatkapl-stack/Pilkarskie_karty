@@ -405,4 +405,20 @@ html:fullscreen,html:-webkit-full-screen{width:100%;height:100%;background:#0710
 
 
 
-.language-choice{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:5;display:flex;gap:6px}.language-choice button{background:#102027e8;color:white;border:1px solid #a4b4ba;border-radius:7px;padding:7px 10px;font-weight:bold;font-size:13px}.language-choice button[aria-pressed=true]{border-color:#b9ff85;box-shadow:0 0 0 1px #b9ff85}html[lang=en] .mode-hit::after{content:attr(data-english);position:absolute;left:4%;right:4%;top:7%;padding:5% 1%;background:#102027f5;border:1px solid var(--mode-glow);border-radius:8px;color:white;font-size:clamp(12px,2.4cqw,32px);font-weight:900;text-transform:uppercase}.english-country-label,.english-card-label{position:absolute;bottom:2px;left:2px;right:2px;background:#102027ed;color:white;text-align:center;padding:3px;font-size:clamp(8px,1.1vw,14px);font-weight:bold;line-height:1.1;border-radius:4px}.slot{position:relative}
+.language-choice{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:5;display:flex;gap:6px}.language-choice button{background:#102027e8;color:white;border:1px solid #a4b4ba;border-radius:7px;padding:7px 10px;font-weight:bold;font-size:13px}.language-choice button[aria-pressed=true]{border-color:#b9ff85;box-shadow:0 0 0 1px #b9ff85}html[lang=en] .mode-hit::after{content:attr(data-english);position:absolute;left:4%;right:4%;top:7%;padding:5% 1%;background:#102027f5;border:1px solid var(--mode-glow);border-radius:8px;color:white;font-size:clamp(12px,2.4cqw,32px);font-weight:900;text-transform:uppercase}.slot{position:relative}
+
+
+/* v1033 — localized English card faces, aligned to the original raster.
+   No changes to the illustrated figures, national symbols, or point badges. */
+.localized-card-host{position:relative}
+.localized-face{position:absolute;display:block;max-width:none;max-height:none;pointer-events:none;user-select:none;container-type:inline-size;overflow:hidden;z-index:1;text-align:center;line-height:1;letter-spacing:normal;color:#fff}
+.localized-face[hidden]{display:none}
+.localized-match-plate{position:absolute;left:5.8%;width:88.4%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1.6cqw;background:linear-gradient(180deg,#242527,#161719 85%,#1b1c1e);clip-path:polygon(0 6%,4% 0,96% 0,100% 6%,100% 86%,95% 100%,5% 100%,0 86%);padding:0 1.5%;box-sizing:border-box}
+.localized-match-title{font:italic 1000 var(--title-size)/.98 Arial,"Arial Black",sans-serif;white-space:pre;text-align:center;letter-spacing:-.045em;color:#fff;text-shadow:0 .7cqw .15cqw #080808,0 -.13cqw .1cqw #fff;overflow-wrap:normal}
+.localized-match-detail{font:800 4.1cqw/1.05 Arial,sans-serif;white-space:pre;text-align:center;letter-spacing:-.035em;color:#fff;overflow-wrap:normal}
+.localized-country-header{position:absolute;left:4.7%;right:4.7%;top:4.25%;height:18%;background:#090c10;clip-path:polygon(17% 0,83% 0,100% 62%,100% 100%,0 100%,0 62%);display:flex;align-items:center;flex-direction:column;justify-content:space-between;padding:.25% 1% .6%;box-sizing:border-box}
+.localized-country-name{font:800 var(--country-size)/.93 Arial,sans-serif;white-space:pre;letter-spacing:-.025em;text-shadow:0 .2cqw .12cqw #000;text-align:center;flex:1;display:grid;place-items:center}
+.localized-country-continent{font:700 3.2cqw/1 Arial,sans-serif;white-space:nowrap;letter-spacing:0;color:#ededed}
+.localized-country-defence{position:absolute;left:45.7%;width:8.6%;top:70.3%;height:9.6%;display:grid;place-items:center;background:#090c0e;color:#fff;font:700 6.7cqw/1 Arial,sans-serif}
+.setup-country-card[aria-pressed=true]::after{z-index:2}
+.country-option .localized-face span{overflow-wrap:normal}
