@@ -77,8 +77,32 @@
     function fillHand(room,player,target=CARD_LIMIT){
       while(player.hand.length<target&&room.deck.length)dealOne(room,player);
     }
-    function newPlayer(nick,slot){const player={nick,teamId:catalog.defaults[slot],teamReady:false,token:randomString(40,'0123456789abcdef'),hand:[]};ensurePoints(player,slot);return player;}
+    function newPlayer(nick,slot){const player={nick,teamId:catalog.defaults[slot],teamReady:false,teamLocked:false,token:randomString(40,'0123456789abcdef'),hand:[]};ensurePoints(player,slot);return player;}
     const allReady=room=>room.players.every(p=>p?.teamReady===true);
+    const validRoll=value=>Number.isInteger(value)&&value>=1&&value<=6;
+    const rolled=(room,slot)=>validRoll(room.lastRolls?.[slot]);
+    const bothRolled=room=>rolled(room,0)&&rolled(room,1);
+    const pendingBot=room=>Number.isInteger(room.botPending);
+    const canRoll=(room,slot)=>allReady(room)&&!pendingBot(room)&&(!rolled(room,slot)||bothRolled(room));
+    const canReroll=(room,slot)=>allReady(room)&&!pendingBot(room)&&rolled(room,slot)&&room.players[slot]?.points.p>=1;
+    function writeRoll(room,slot,reroll=false){
+      const player=room.players[slot];
+      const result=1+Math.floor(random()*6);
+      room.dice={value:result,nick:player.nick,slot,seq:(Number(room.dice?.seq)||0)+1,reroll};
+      room.lastRolls=room.lastRolls||[null,null];
+      room.lastRolls[slot]=result;
+      room.notice=player.nick+(reroll?' powtórzył rzut: ':' wyrzucił ')+result+'.';
+    }
+    function rerollFor(room,slot){
+      if(!rolled(room,slot))throw Error('Najpierw wykonaj swój rzut.');
+      if(room.players[slot].points.p<1)throw Error('Brak punktów przewalania.');
+      if(!canReroll(room,slot))throw Error('Poczekaj na zakończenie rzutu przeciwnika.');
+      room.players[slot].points.p-=1;
+      writeRoll(room,slot,true);
+    }
+    function assertTeamChange(player,teamId){
+      if(player.teamLocked&&player.teamId!==teamId)throw Error('Nie można zmienić reprezentacji po rozpoczęciu meczu.');
+    }
     function discardUnseenCards(room){
       // Po rozdaniu obu rąk losowo usuwamy sześć fizycznych egzemplarzy.
       // Stan pozostaje w pokoju także po odświeżeniu i zmianie uczestnika.
@@ -160,7 +184,11 @@
         for(const [player,target] of targets)fillHand(room,player,target);
       }
       if(discardUnseenCards(room))changed=true;
-      for(let i=0;i<room.players.length;i++)if(room.players[i]&&ensurePoints(room.players[i],i))changed=true;
+      for(let i=0;i<room.players.length;i++){
+        const player=room.players[i];if(!player)continue;
+        if(ensurePoints(player,i))changed=true;
+        if(typeof player.teamLocked!=='boolean'){player.teamLocked=Boolean(room.dice);changed=true;}
+      }
       return changed;
     }
     function locate(session) {
@@ -179,6 +207,9 @@
         players:room.players.map((p,i)=>p?{nick:p.nick,team:teamOf(p,i).name,teamId:teamOf(p,i).id,handCount:p.hand.length,teamReady:p.teamReady===true,isComputer:p.isComputer===true}:null),
         teams:room.players.map(teamWithPoints),
         readyToPlay:allReady(room),
+        canChangeTeam:!room.players[slot].teamLocked,
+        canRoll:canRoll(room,slot),
+        canReroll:canReroll(room,slot),
         pendingComputerRoll:Number.isInteger(room.botPending)?room.botPending:null,
         lastRolls:room.lastRolls||[null,null],
         score:room.score,ball:room.ball,hand:room.players[slot].hand,deckCount:room.deck.length,dice:room.dice,notice:room.notice};
@@ -188,7 +219,7 @@
       if(action==='create'){
         const nick=nickOf(data.nick);let code;
         do{code=randomString(5,alphabet);}while(load(code));
-        const room={code,cardVersion:CARD_VERSION,cardTypes:signature,players:[newPlayer(nick,0),null],deck:[],discarded:[],score:[0,0],ball:3,dice:null,notice:'Oczekiwanie na drugiego gracza.'};
+        const room={code,cardVersion:CARD_VERSION,cardTypes:signature,players:[newPlayer(nick,0),null],deck:[],discarded:[],score:[0,0],ball:3,dice:null,lastRolls:[null,null],botPending:null,notice:'Oczekiwanie na drugiego gracza.'};
         refillDeck(room);fillHand(room,room.players[0]);
         save(room);return credentials(room,0);
       }
@@ -208,7 +239,7 @@
         const team=catalog.get(data.teamId);
         if(!team)throw Error('Nie znaleziono reprezentacji.');
         if(room.players.every(p=>p?.teamReady===true))throw Error('Mecz już się rozpoczął.');
-        assignTeam(player,slot,team.id);player.teamReady=true;
+        assertTeamChange(player,team.id);assignTeam(player,slot,team.id);player.teamReady=true;
         if(data.withComputer===true&&!room.players[1-slot]){
           addComputer(room,slot);
         }else{
@@ -219,11 +250,12 @@
         addComputer(room,slot);
       }else if(action==='cancelTeam'){
         if(room.players.every(p=>p?.teamReady===true))throw Error('Mecz już się rozpoczął.');
+        if(player.teamLocked)throw Error('Nie można zmienić reprezentacji po rozpoczęciu meczu.');
         player.teamReady=false;room.notice=player.nick+' wybiera reprezentację.';
       }else if(action==='setTeam'){
         const team=catalog.get(data.teamId);
         if(!team)throw Error('Nie znaleziono reprezentacji.');
-        assignTeam(player,slot,team.id);
+        assertTeamChange(player,team.id);assignTeam(player,slot,team.id);
         room.notice=player.nick+' wybrał reprezentację: '+team.name+'.';
       }else if(action==='draw'){
         if(!room.players.every(p=>p?.teamReady===true))throw Error('Poczekaj na wybór reprezentacji przez obu graczy.');
@@ -231,25 +263,31 @@
         if(!dealOne(room,player))throw Error('Talia jest pusta.');
         room.notice=player.nick+' dobrał kartę.';
       }else if(action==='roll'){
-        if(!room.players.every(p=>p?.teamReady===true))throw Error('Poczekaj na wybór reprezentacji przez obu graczy.');
-        const bot=room.players[1-slot]?.isComputer===true;
-        if(bot&&Number.isInteger(room.botPending))throw Error('Poczekaj na rzut komputera.');
-        room.dice={value:1+Math.floor(random()*6),nick:player.nick,seq:(Number(room.dice?.seq)||0)+1};
-        room.lastRolls=room.lastRolls||[null,null];room.lastRolls[slot]=room.dice.value;
-        if(bot){room.lastRolls[1-slot]=null;room.botPending=room.dice.seq;}
-        room.notice=player.nick+' wyrzucił '+room.dice.value+'.';
+        if(!allReady(room))throw Error('Poczekaj na wybór reprezentacji przez obu graczy.');
+        if(pendingBot(room))throw Error('Poczekaj na rzut komputera.');
+        if(!canRoll(room,slot))throw Error('Poczekaj na pierwszy rzut przeciwnika lub użyj przewalania.');
+        // W obecnym teście jedna para obejmuje po jednym zwykłym rzucie.
+        // Następny zwykły rzut po zakończeniu pary otwiera nową parę.
+        if(bothRolled(room))room.lastRolls=[null,null];
+        room.players.forEach(p=>{p.teamLocked=true;});
+        writeRoll(room,slot);
+        if(room.players[1-slot]?.isComputer===true)room.botPending=room.dice.seq;
+      }else if(action==='reroll'){
+        if(!allReady(room))throw Error('Poczekaj na wybór reprezentacji przez obu graczy.');
+        // Stare kliknięcie z innej karty lub podwójne wywołanie nie może
+        // zużyć punktu na kolejny rzut. Nowa decyzja wymaga aktualnego seq.
+        if(data.afterSeq!==room.dice?.seq)throw Error('Wynik rzutu się zmienił. Spróbuj ponownie.');
+        rerollFor(room,slot);
       }else if(action==='computerRoll'){
         const bot=room.players[1-slot];
         if(!bot?.isComputer||!allReady(room))throw Error('Brak komputera w meczu.');
-        // Operacja jest idempotentna, również po odświeżeniu i w wielu kartach.
-        if(!Number.isInteger(room.botPending)||data.afterSeq!==room.botPending)return snapshot(room,slot);
-        room.dice={value:1+Math.floor(random()*6),nick:bot.nick,seq:(Number(room.dice?.seq)||0)+1};
-        room.lastRolls=room.lastRolls||[null,null];room.lastRolls[1-slot]=room.dice.value;
-        room.botPending=null;room.notice=bot.nick+' wyrzucił '+room.dice.value+'.';
+        if(!pendingBot(room)||data.afterSeq!==room.botPending)return snapshot(room,slot);
+        writeRoll(room,1-slot);
+        room.botPending=null;
       }else if(action==='leave'){
         room.players[slot]=null;room.notice=player.nick+' opuścił pokój.';
         if(room.players[1-slot]?.isComputer)room.players[1-slot]=null;
-        if(room.players.some(Boolean)){refillDeck(room);save(room);}else storage.removeItem(roomKey(room.code));
+        if(room.players.some(Boolean)){room.lastRolls=[null,null];room.botPending=null;refillDeck(room);save(room);}else storage.removeItem(roomKey(room.code));
         return {ok:true};
       }else throw Error('Nieznana operacja.');
       save(room);return snapshot(room,slot);

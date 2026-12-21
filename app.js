@@ -51,7 +51,9 @@ function clearComputerTimer(){
 function updateGameButtons(){
   if(!state)return;
   el('draw').disabled=busy||state.hand.length===5||state.deckCount===0;
-  el('roll').disabled=busy||(computerOpponent()&&(state.pendingComputerRoll!=null||diceView.rolling()));
+  const locked=busy||diceView.rolling();
+  el('roll').disabled=locked||!state.canRoll;
+  el('reroll').disabled=locked||!state.canReroll;
 }
 function planComputerRoll(delay=1800){
   const seq=state?.pendingComputerRoll;
@@ -69,9 +71,9 @@ function planComputerRoll(delay=1800){
   },delay);
 }
 function settledNotice(next,rollNotice){
-  if(!rollNotice||!computerOpponent(next))return next.notice||'';
+  if(!rollNotice)return next.notice||'';
   const player=next.lastRolls?.[next.slot],bot=next.lastRolls?.[1-next.slot];
-  if(player!=null&&bot!=null)return (lang==='en'?'Your roll: ':'Twój rzut: ')+player+(lang==='en'?'  ·  Computer: ':'  ·  Komputer: ')+bot;
+  if(player!=null&&bot!=null)return (lang==='en'?'Your roll: ':'Twój rzut: ')+player+'  ·  '+(computerOpponent(next)?tr('Komputer'):next.players[1-next.slot].nick)+': '+bot;
   if(player!=null&&next.pendingComputerRoll!=null)return (lang==='en'?'Your roll: ':'Twój rzut: ')+player+(lang==='en'?'  ·  Computer is preparing to roll…':'  ·  Komputer przygotowuje się do rzutu…');
   return next.notice||'';
 }
@@ -88,9 +90,10 @@ function render(next,animateDice=true){
     image.alt=countryName(country);
     CardLanguage.country(image,country);
     const own=i===next.slot;
-    button.disabled=!own;button.title=own?(lang==='en'?'Change team: ':'Zmień reprezentację: ')+countryName(country):countryName(country);
+    const canChange=own&&next.canChangeTeam;
+    button.disabled=!canChange;button.title=canChange?(lang==='en'?'Change team: ':'Zmień reprezentację: ')+countryName(country):countryName(country);
     button.setAttribute('aria-label',button.title+' · '+CardLanguage.pointLabel(country));
-    change.classList.toggle('hidden',!own);
+    change.classList.toggle('hidden',!canChange);
     el('leagueTeam'+i).textContent=countryName(country);
   }
   el('deckCount').textContent=Number.isInteger(next.deckCount)?String(next.deckCount):'—';
@@ -122,7 +125,7 @@ function render(next,animateDice=true){
     el('hand').append(slot);
   }
   el('ball').style.top=({1:86.5,2:69,3:49.8,4:30.8,5:13.2}[next.ball]||49.8)+'%';
-  const rollNotice=next.dice&&next.notice===next.dice.nick+' wyrzucił '+next.dice.value+'.';
+  const rollNotice=next.dice&&next.notice===next.dice.nick+(next.dice.reroll?' powtórzył rzut: ':' wyrzucił ')+next.dice.value+'.';
   diceView.show(next.dice,animateDice,()=>{
     if(state?.dice&&diceView.matches(state.dice)&&state.notice===next.notice&&rollNotice){
       message(settledNotice(state,rollNotice));
@@ -143,6 +146,7 @@ function applyRoomState(next,animateDice=true){
     el(nick).textContent=next.nick;el(code).textContent=next.code;
   }
   if(next.readyToPlay){
+    if(!next.canChangeTeam&&countryPicker.open)countryPicker.close();
     const wasGame=currentView==='game';
     setView('game');render(next,wasGame&&animateDice);
     return;
@@ -188,9 +192,9 @@ async function start(action){
 }
 async function act(action,data={}){
   if(busy||!session)return false;
-  busy=true;el('draw').disabled=true;el('roll').disabled=true;
+  busy=true;el('draw').disabled=true;el('roll').disabled=true;el('reroll').disabled=true;
   try{const response=await api(action,{...session,...data});busy=false;applyRoomState(response);return true;}
-  catch(e){message(e.message);return false;}
+  catch(e){try{applyRoomState(await api('state',session),false);}catch{}message(e.message);return false;}
   finally{busy=false;updateGameButtons();}
 }
 // Wybór kraju nie zmienia kart akcji, wyniku ani stanu piłki.
@@ -234,7 +238,7 @@ function renderSetup(){
   el('setupChooseArea').classList.toggle('hidden',waiting);
   el('setupWaiting').classList.toggle('hidden',!waiting);
   el('setupTitle').textContent=waiting?tr('TWOJA REPREZENTACJA'):tr('WYBIERZ SWOJĄ REPREZENTACJĘ');
-  el('setupBack').disabled=busy;
+  el('setupBack').disabled=busy||(waiting&&!state.canChangeTeam);
   el('setupBack').textContent=waiting?tr('ZMIEŃ REPREZENTACJĘ'):tr('WRÓĆ');
   el('setupConfirm').classList.toggle('hidden',waiting);
   el('setupConfirm').disabled=busy||!selectedTeam||waiting;
@@ -350,7 +354,7 @@ function filterCountries(){
   el('countryCount').textContent=filtered.length?filtered.length+' / '+countryList.length+(lang==='en'?' teams':' reprezentacji'):tr('Brak pasujących reprezentacji.');
 }
 function openCountryPicker(){
-  if(!state||busy||countryPicker.open)return;
+  if(!state||busy||countryPicker.open||!state.canChangeTeam)return;
   countrySearch.value='';countryContinent.value='';
   filterCountries();countryPicker.showModal();el('closeCountryPicker').focus();
 }
@@ -374,6 +378,7 @@ el('roomForm').addEventListener('submit',e=>{e.preventDefault();start('create');
 el('join').addEventListener('click',()=>start('join'));
 el('draw').addEventListener('click',()=>{if(!el('draw').disabled)void act('draw');});
 el('roll').addEventListener('click',()=>{if(!el('roll').disabled)void act('roll');});
+el('reroll').addEventListener('click',()=>{if(!el('reroll').disabled)void act('reroll',{afterSeq:state.dice?.seq});});
 el('exit').addEventListener('click',async()=>{
   if(busy||!confirm(tr('Opuścić pokój?')))return;
   busy=true;clearComputerTimer();

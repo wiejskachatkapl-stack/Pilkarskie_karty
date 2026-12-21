@@ -491,3 +491,9 @@ html[lang=en] .mode-world::after{font-size:3.3cqw}
 .localized-country .country-point-a{left:22.75%}
 .localized-country .country-point-o{left:50.05%}
 .localized-country .country-point-p{left:77.35%}
+
+
+/* v1037: drugi przycisk przy kostce, bez przesuwania boiska i kart. */
+#game .play-controls{grid-template-rows:minmax(0,40fr) minmax(0,39fr) minmax(0,21fr)}
+#game .roll-zone{grid-template-rows:minmax(0,1fr) auto auto}
+#game .roll-zone .rail-button{height:clamp(20px,calc(5.5 * var(--play-h)),54px)}

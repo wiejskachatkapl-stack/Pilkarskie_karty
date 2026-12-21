@@ -257,3 +257,17 @@ v1036 – dynamiczne punkty reprezentacji.
   zachowuje bieżący stan. Nie dodano jeszcze reguł zmiany punktów.
 - Dotychczasowy stan pokoju, talia 24, odrzucone karty i wynik bez zmian.
 - Cache PWA: v1036.
+
+
+v1037 – warunek 1: przewalanie (P).
+- Każde użycie POWTÓRZ RZUT kosztuje dokładnie 1 punkt P drużyny.
+  Zachowany zostaje tylko nowy wynik, również jeśli jest niższy lub równy.
+- Przy P=0 powtarzanie jest niedostępne. P aktualizuje się na karcie
+  reprezentacji i pozostaje zapisane w stanie tego meczu.
+- W obecnym teście dwóch rzutów po jednym rzucie zwykłym na uczestnika
+  można powtórzyć własny rzut przed następną parą. W grze z komputerem
+  przycisk pojawia się jako aktywny po zakończeniu obu rzutów.
+- Po pierwszym rzucie nie ma zmiany drużyny, aby nie odnawiać P.
+- Komputer posiada P; strategię samodzielnych powtórzeń określimy
+  wraz z kolejnymi zasadami. Na razie komputer wykonuje zwykły rzut.
+- Cache PWA: v1037; grafiki i talia bez zmian.
