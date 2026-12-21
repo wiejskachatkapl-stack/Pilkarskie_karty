@@ -151,7 +151,10 @@ function render(next,animateDice=true){
     }
     el('hand').append(slot);
   }
-  el('ball').style.top=({1:86.5,2:69,3:49.8,4:30.8,5:13.2}[next.ball]||49.8)+'%';
+  // Całe boisko pozostaje widoczne; pozycja piłki zależy od perspektywy drużyny.
+  const zone=next.ballZone??PitchZones.CENTER;
+  el('ball').style.top=PitchZones.position[zone]+'%';
+  el('ball').setAttribute('aria-label',tr('Pozycja piłki')+' — '+tr('Strefa')+' '+zone);
   const rollNotice=next.dice&&next.notice===next.dice.nick+(next.dice.reroll?' powtórzył rzut: ':' wyrzucił ')+next.dice.value+'.';
   diceView.show(next.dice,animateDice,()=>{
     if(state?.dice&&diceView.matches(state.dice)&&state.notice===next.notice&&(rollNotice||state.dice.kind==='kickoff')){

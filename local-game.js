@@ -3,6 +3,7 @@
 (function(root) {
   const catalog=typeof module==='object'&&module.exports?require('./countries.js'):root.CountryCatalog;
   const matchCards=typeof module==='object'&&module.exports?require('./match-cards.js'):root.MatchCardCatalog;
+  const pitch=typeof module==='object'&&module.exports?require('./pitch-zones.js'):root.PitchZones;
   function createStore(storage, random = Math.random, scope = 'pgk-local-v1002:', availableTypes = matchCards.list.map(card=>card.type)) {
     const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     const teamOf=(player,slot)=>catalog.get(player?.teamId)||catalog.get(catalog.defaults[slot]);
@@ -114,7 +115,7 @@
     }
     function completeKickoff(room,starter){
       room.kickoff.phase='started';room.kickoff.starter=starter;
-      room.possession=starter;room.firstPlayRoll=true;
+      room.possession=starter;room.ball=pitch.CENTER;room.firstPlayRoll=true;
       room.lastRolls=[null,null];room.botPending=null;
       room.notice=room.players[starter].nick+' rozpoczyna mecz.';
       // Komputer może wykonać pierwszy zwykły rzut, jeśli został wybrany.
@@ -183,6 +184,7 @@
       const legacy=room.cardVersion!==5&&room.cardVersion!==CARD_VERSION;
       let rebuild=legacy||room.cardTypes!==signature||!Array.isArray(room.deck);
       let changed=rebuild||room.cardVersion!==CARD_VERSION||!Array.isArray(room.discarded);
+      if(!pitch.isZone(room.ball)){room.ball=pitch.CENTER;changed=true;}
       const held=new Set(),targets=[],discarded=[];
       for(const id of Array.isArray(room.discarded)?room.discarded:[]){
         if(!byId.has(id)||held.has(id)||discarded.length>=DISCARD_COUNT){
@@ -262,14 +264,17 @@
         canReroll:canReroll(room,slot),
         pendingComputerRoll:Number.isInteger(room.botPending)?room.botPending:null,
         lastRolls:room.lastRolls||[null,null],
-        score:room.score,ball:room.ball,hand:room.players[slot].hand,deckCount:room.deck.length,dice:room.dice,notice:room.notice};
+        score:room.score,ball:room.ball,
+        ballZone:pitch.forTeam(room.ball,slot),
+        possessionZone:pitch.forTeam(room.ball,room.possession),
+        hand:room.players[slot].hand,deckCount:room.deck.length,dice:room.dice,notice:room.notice};
     }
     function credentials(room,slot){return {code:room.code,token:room.players[slot].token,state:snapshot(room,slot)};}
     function run(action,data={}) {
       if(action==='create'){
         const nick=nickOf(data.nick);let code;
         do{code=randomString(5,alphabet);}while(load(code));
-        const room={code,cardVersion:CARD_VERSION,cardTypes:signature,players:[newPlayer(nick,0),null],deck:[],discarded:[],score:[0,0],ball:3,dice:null,lastRolls:[null,null],botPending:null,notice:'Oczekiwanie na drugiego gracza.'};
+        const room={code,cardVersion:CARD_VERSION,cardTypes:signature,players:[newPlayer(nick,0),null],deck:[],discarded:[],score:[0,0],ball:pitch.CENTER,dice:null,lastRolls:[null,null],botPending:null,notice:'Oczekiwanie na drugiego gracza.'};
         resetKickoff(room);refillDeck(room);fillHand(room,room.players[0]);
         save(room);return credentials(room,0);
       }

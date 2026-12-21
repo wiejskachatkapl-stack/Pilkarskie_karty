@@ -284,3 +284,14 @@ v1038 – losowanie rozpoczęcia meczu.
   Przewalanie aktywuje się dopiero po pierwszym własnym rzucie meczowym.
 - Istniejące pokoje przechodzą przez losowanie z zachowaniem kart,
   punktów i wyniku. Cache PWA: v1038.
+
+v1039 – pięć stref boiska.
+- 1: własne pole karne; 2: własna połowa poza PK; 3: strefa środkowa;
+  4: połowa rywala poza PK; 5: pole karne rywala.
+- Wspólny stan przechowuje jedną pozycję fizyczną (ball).
+  ballZone to numer z perspektywy gracza, possessionZone — z perspektywy
+  drużyny posiadającej piłkę (null przed rozpoczęciem). Zmiana
+  perspektywy odwraca 1↔5 i 2↔4, środek pozostaje 3.
+- Start meczu w strefie 3. Całe boisko, grafika, proporcje i układ
+  pozostają bez zmian. Nie dodano jeszcze zasad przemieszczania piłki.
+- Cache PWA: v1039.
