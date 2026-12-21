@@ -8,8 +8,9 @@
     const teamOf=(player,slot)=>catalog.get(player?.teamId)||catalog.get(catalog.defaults[slot]);
     // Talia wspólna: 40 fizycznych egzemplarzy, 26 wzorów graficznych.
     // Kopie tego samego wzoru mają osobne identyfikatory i są tasowane bez zwracania.
-    const CARD_VERSION=5;
+    const CARD_VERSION=6;
     const CARD_LIMIT=5;
+    const DISCARD_COUNT=6;
     const available=new Set(availableTypes);
     const missing=matchCards.list.filter(card=>!available.has(card.type));
     if(missing.length)throw Error('Brakuje grafik: '+missing.map(card=>card.name).join(', ')+'. Wgraj komplet plików assets/cards, a następnie otwórz grę online. Talia musi mieć '+matchCards.total+' kart.');
@@ -39,8 +40,11 @@
     function refillDeck(room){
       // Budowa talii tylko przy nowym rozdaniu, migracji lub zwrocie kart
       // osoby opuszczającej pokój. Wyczerpana talia NIE odtwarza kart w trakcie dobierania.
-      const held=new Set(room.players.flatMap(p=>(p?.hand||[]).map(card=>card.id)));
-      room.deck=shuffle(allIds.filter(id=>!held.has(id)));
+      const unavailable=new Set([
+        ...room.discarded,
+        ...room.players.flatMap(p=>(p?.hand||[]).map(card=>card.id))
+      ]);
+      room.deck=shuffle(allIds.filter(id=>!unavailable.has(id)));
     }
     function dealOne(room,player){
       if(!room.deck.length)return null;
@@ -56,6 +60,21 @@
     }
     function newPlayer(nick,slot){return {nick,teamId:catalog.defaults[slot],teamReady:false,token:randomString(40,'0123456789abcdef'),hand:[]};}
     const allReady=room=>room.players.every(p=>p?.teamReady===true);
+    function discardUnseenCards(room){
+      // Po rozdaniu obu rąk losowo usuwamy sześć fizycznych egzemplarzy.
+      // Stan pozostaje w pokoju także po odświeżeniu i zmianie uczestnika.
+      // Lista odrzuconych ID nigdy nie trafia do snapshotu gracza.
+      const missing=DISCARD_COUNT-room.discarded.length;
+      if(missing<=0)return false;
+      const bothDealt=room.players.every(p=>p&&p.hand.length===CARD_LIMIT);
+      if(!bothDealt&&!allReady(room)&&room.discarded.length===0)return false;
+      if(room.deck.length<missing)throw Error('Nie można przygotować talii do meczu.');
+      for(let i=0;i<missing;i++){
+        const index=Math.floor(random()*room.deck.length);
+        room.discarded.push(room.deck.splice(index,1)[0]);
+      }
+      return true;
+    }
     function addComputer(room,slot){
       const other=1-slot;
       if(room.players[other])throw Error('Drugi gracz jest już w pokoju.');
@@ -64,7 +83,7 @@
       const chosen=candidates[Math.floor(random()*candidates.length)];
       const computer=newPlayer('Komputer',other);
       computer.isComputer=true;computer.teamId=chosen.id;computer.teamReady=true;
-      room.players[other]=computer;fillHand(room,computer);
+      room.players[other]=computer;fillHand(room,computer);discardUnseenCards(room);
       room.botPending=null;
       room.notice='Komputer wybrał reprezentację: '+chosen.name+'.';
     }
@@ -72,23 +91,34 @@
       // Migracja poprzedniej talii bez zerowania wyniku, piłki ani reprezentacji.
       // Nadajemy posiadanym kartom identyfikatory fizycznych kopii i zachowujemy
       // wszystkie nadal dozwolone wzory w ramach nowych limitów.
-      const legacy=room.cardVersion!==CARD_VERSION;
-      let changed=legacy||room.cardTypes!==signature||!Array.isArray(room.deck);
-      const held=new Set(),targets=[];
+      // Talia v5 ma te same 40 fizycznych egzemplarzy co v6. Nie rozdajemy
+      // jej ponownie wyłącznie dlatego, że dodaliśmy listę wyłączonych kart.
+      const legacy=room.cardVersion!==5&&room.cardVersion!==CARD_VERSION;
+      let rebuild=legacy||room.cardTypes!==signature||!Array.isArray(room.deck);
+      let changed=rebuild||room.cardVersion!==CARD_VERSION||!Array.isArray(room.discarded);
+      const held=new Set(),targets=[],discarded=[];
+      for(const id of Array.isArray(room.discarded)?room.discarded:[]){
+        if(!byId.has(id)||held.has(id)||discarded.length>=DISCARD_COUNT){
+          changed=true;rebuild=true;continue;
+        }
+        discarded.push(id);held.add(id);
+      }
+      room.discarded=discarded;
       for(const player of room.players){
         if(!player)continue;
         const old=Array.isArray(player.hand)?player.hand:[];
+        if(!Array.isArray(player.hand)){changed=true;rebuild=true;}
         const target=legacy||!Array.isArray(player.hand)?CARD_LIMIT:Math.min(CARD_LIMIT,old.length);
         const keep=[];
         for(const card of old){
           const def=card&&matchCards.get(card.type);
-          if(!def||keep.length>=CARD_LIMIT){changed=true;continue;}
+          if(!def||keep.length>=CARD_LIMIT){changed=true;rebuild=true;continue;}
           let id=card.id;
           if(byId.get(id)?.type!==card.type||held.has(id)){
             id=idsByType.get(card.type).find(candidate=>!held.has(candidate));
-            changed=true;
+            changed=true;rebuild=true;
           }
-          if(!id){changed=true;continue;}
+          if(!id){changed=true;rebuild=true;continue;}
           held.add(id);
           if(id!==card.id||card.image!==def.image||card.name!==def.name||
              card.copies!==def.copies||card.category!==def.category||card.points!==def.points){
@@ -99,17 +129,19 @@
       }
       const seen=new Set(held);
       for(const id of Array.isArray(room.deck)?room.deck:[]){
-        if(!byId.has(id)||seen.has(id))changed=true;
+        if(!byId.has(id)||seen.has(id)){changed=true;rebuild=true;}
         seen.add(id);
       }
-      // Na tym etapie nie ma zagrywania kart, więc wszystkie 40 fizycznych kopii
-      // musi znajdować się w talii albo w jednej z rąk.
-      if(seen.size!==allIds.length)changed=true;
-      if(!changed)return false;
+      // Każdy z 40 egzemplarzy jest dokładnie w jednym miejscu:
+      // w rękach, talii dobierania albo wśród sześciu wyłączonych kart.
+      if(seen.size!==allIds.length){changed=true;rebuild=true;}
       room.cardVersion=CARD_VERSION;room.cardTypes=signature;
-      refillDeck(room);
-      for(const [player,target] of targets)fillHand(room,player,target);
-      return true;
+      if(rebuild){
+        refillDeck(room);
+        for(const [player,target] of targets)fillHand(room,player,target);
+      }
+      if(discardUnseenCards(room))changed=true;
+      return changed;
     }
     function locate(session) {
       const room=load(codeOf(session?.code));
@@ -136,7 +168,7 @@
       if(action==='create'){
         const nick=nickOf(data.nick);let code;
         do{code=randomString(5,alphabet);}while(load(code));
-        const room={code,cardVersion:CARD_VERSION,cardTypes:signature,players:[newPlayer(nick,0),null],deck:[],score:[0,0],ball:3,dice:null,notice:'Oczekiwanie na drugiego gracza.'};
+        const room={code,cardVersion:CARD_VERSION,cardTypes:signature,players:[newPlayer(nick,0),null],deck:[],discarded:[],score:[0,0],ball:3,dice:null,notice:'Oczekiwanie na drugiego gracza.'};
         refillDeck(room);fillHand(room,room.players[0]);
         save(room);return credentials(room,0);
       }
@@ -147,7 +179,7 @@
         if(slot<0)throw Error('Pokój jest pełny.');
         if(room.players.some(p=>p?.nick.toLowerCase()===nick.toLowerCase()))throw Error('Ten nick jest już zajęty w tym pokoju.');
         migrateCards(room);
-        room.players[slot]=newPlayer(nick,slot);fillHand(room,room.players[slot]);room.notice=nick+' dołączył do pokoju.';
+        room.players[slot]=newPlayer(nick,slot);fillHand(room,room.players[slot]);discardUnseenCards(room);room.notice=nick+' dołączył do pokoju.';
         save(room);return credentials(room,slot);
       }
       const {room,slot,player}=locate(data);

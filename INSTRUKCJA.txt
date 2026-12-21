@@ -232,3 +232,15 @@ v1034 – poprawka wyboru trybu rozgrywki w EN.
   zastępując polski tekst w grafice. Usunięto górne powielone etykiety.
 - Polska wersja, grafiki, klikane pola, mechanika i talia bez zmian.
 - Aktualizacja cache PWA do v1034.
+
+
+v1035 – sześć ukrytych kart poza rozgrywką.
+- Talia początkowa: 40 fizycznych egzemplarzy. W chwili rozdania po 5
+  kart obu graczom (również komputerowi), losowo i bez zwracania
+  wyłączanych jest 6 spośród pozostałych 30. Do dobierania zostają 24.
+- Wyłączone karty pozostają niewidoczne dla graczy i nie wracają do talii
+  podczas odświeżania, dobierania, naprawy talii ani wymiany uczestnika pokoju.
+- Nowy pokój otrzymuje niezależne losowanie. Starszy pokój v5 zachowuje
+  ręce, wynik i piłkę; po aktualizacji wyłącza sześć kart tylko raz.
+- To nadal lokalny tryb testowy. Zamknij wszystkie stare karty/PWA,
+  wgraj aktualizację i otwórz grę online. Cache PWA: v1035.
