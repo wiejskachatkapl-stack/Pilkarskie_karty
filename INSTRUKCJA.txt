@@ -318,3 +318,19 @@ v1041 – posiadanie i wybór działania z piłką.
 - Komputer w trybie testowym wybiera podanie, jeśli dozwolone,
   a w strefie 5 strzał, przed własnym rzutem. Strategia później.
 - Boisko i grafiki bez zmian, oba języki. Cache PWA: v1041.
+
+v1042 – zwykłe podanie (bez efektów kart specjalnych).
+- Wybór PODANIE, rzut atakującego, możliwość powtórzeń za P i użycia
+  kart ataku z dodatnimi punktami; zatwierdzenie siły podania.
+- Rzut obrońcy, siła = obrona bazowa + ostatni rzut + karty obrony.
+  Jeśli dorówna lub przekroczy atak, automatycznie przejmuje piłkę
+  w tej samej fizycznej strefie, bez możliwości dalszego zagrywania kart.
+- Jeśli obrońca kończy obronę z niższą siłą, podanie udane: piłka o
+  jedną strefę do przodu, posiadanie bez zmian. Brak dobierania kart.
+- Zagrane fizyczne karty nie wracają do talii; uzupełnianie do pięciu
+  kart po przechwyceniu, w granicach pozostałej talii. Obie ręce
+  uzupełniane automatycznie naprzemiennie. Ręczne dobieranie zablokowane.
+- Bot stosuje prostą strategię testową: podania, jedna karta ataku
+  w razie potrzeby, najmniejsza wystarczająca kombinacja kart obrony.
+  Nie używa przewalania samodzielnie. Strzały i karty specjalne później.
+- PL/EN, boisko bez zmian. Cache PWA: v1042.

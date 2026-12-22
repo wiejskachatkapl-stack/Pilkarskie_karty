@@ -559,3 +559,28 @@ html[lang=en] .mode-world::after{font-size:3.3cqw}
   border-color:#c3efaa;background:linear-gradient(180deg,#497d33,#1b481d 56%,#0b2213);
   box-shadow:0 0 7px #89ec7288,inset 0 1px 5px #fff3;
 }
+
+/* v1042 — siła podania i obrony oraz podświetlenie kart, które można zagrać. */
+#game .panel.has-play-action.has-pass-totals{grid-template-rows:auto minmax(0,1.08fr) auto auto auto auto minmax(0,1fr)}
+#game .pass-totals{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;
+  gap:clamp(3px,calc(.7 * var(--play-w)),10px);min-width:0;
+  font-size:clamp(10px,min(calc(1.35 * var(--play-w)),calc(2.6 * var(--play-h))),19px);
+  font-weight:800;font-variant-numeric:tabular-nums;text-align:center;line-height:1.15;
+}
+#game .pass-totals span{
+  min-width:0;padding:2px 3px;border-radius:4px;
+  color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#game #attackStrength{background:#622225b8;border:1px solid #e28989}
+#game #defenceStrength{background:#163855ba;border:1px solid #86baf0}
+#game .pass-totals.pass-finished span{border-color:#d6e5d1}
+#game #confirmPass{
+  grid-column:2;min-width:0;min-height:0;
+  height:clamp(22px,calc(4.5 * var(--play-h)),40px);
+  padding:2px clamp(4px,calc(.8 * var(--play-w)),16px);
+  font-size:clamp(9px,min(calc(1.2 * var(--play-w)),calc(2.4 * var(--play-h))),17px);
+  white-space:nowrap;line-height:1.08;
+}
+#game .slot.playable-card{cursor:pointer;outline:2px solid #a9ef80;outline-offset:-2px;border-radius:8px;box-shadow:0 0 7px #9ffb7190}
+#game .slot.playable-card:focus-visible{outline:3px solid #fff}

@@ -105,18 +105,45 @@ function resetKickoffUI(){
   el('kickoffChoice').classList.add('hidden');
   for(const id of ['gamePanel','gameControls','gamePitch'])el(id).inert=false;
 }
+let handItems=[];
+function strengthText(base,roll,bonus,total,waiting){
+  if(waiting)return base+' + …';
+  if(roll==null)return String(base)+' + —';
+  return base+' + '+roll+(bonus?' + '+bonus:'')+' = '+total;
+}
 function updatePlayActions(){
   const show=state?.readyToPlay&&state.kickoff?.phase==='started'&&(state.possession===0||state.possession===1);
   const allowed=show?(state.availableActions||[]):[];
-  const row=el('playActionRow'),buttons=el('playActionButtons');
+  const row=el('playActionRow'),buttons=el('playActionButtons'),confirm=el('confirmPass');
+  const locked=busy||diceView.rolling();
   row.classList.toggle('hidden',!show);
-  el('gamePanel').classList.toggle('has-play-action',Boolean(show));
+  const panel=el('gamePanel');
+  panel.classList.toggle('has-play-action',Boolean(show));
   buttons.classList.toggle('hidden',!allowed.length);
   for(const [id,type] of [['passAction','pass'],['shootAction','shoot']]){
     const button=el(id),canUse=allowed.includes(type);
     button.classList.toggle('hidden',!canUse);
-    button.disabled=busy||diceView.rolling()||!canUse;
+    button.disabled=locked||!canUse;
     button.setAttribute('aria-pressed',String(canUse&&state.playAction?.type===type&&state.playAction?.slot===state.slot));
+  }
+  confirm.classList.toggle('hidden',!state.canConfirmPass||!show);
+  confirm.disabled=locked||!state.canConfirmPass;
+  confirm.textContent=tr(state.pass?.phase==='defenceBuild'?'ZAKOŃCZ OBRONĘ':'ZATWIERDŹ PODANIE');
+  for(const {element,card} of handItems){
+    const playable=show&&state.playableCardIds?.includes(card.id),active=playable&&!locked;
+    element.classList.toggle('playable-card',active);
+    element.tabIndex=active?0:-1;
+    element.setAttribute('aria-disabled',String(!active));
+    element.title=active?tr('Użyj karty')+': '+tr(card.name):tr(card.name);
+  }
+  const x=show&&(state.pass||state.lastPass);
+  panel.classList.toggle('has-pass-totals',Boolean(x));
+  el('passTotals').classList.toggle('hidden',!x);
+  if(x){
+    const rolling=diceView.rolling()&&state.dice?.kind==='play';
+    el('attackStrength').textContent=tr('Podanie')+': '+strengthText(x.attackBase,x.attackRoll,x.attackBonus,x.attackTotal,rolling&&state.dice.slot===x.attacker);
+    el('defenceStrength').textContent=tr('Obrona')+': '+strengthText(x.defenceBase,x.defenceRoll,x.defenceBonus,x.defenceTotal,rolling&&state.dice.slot===1-x.attacker);
+    el('passTotals').classList.toggle('pass-finished',x.phase==='done'&&!rolling);
   }
   if(!show){el('possessionStatus').textContent='';return;}
   const label=state.possession===state.slot?tr('Twoja piłka'):tr('Piłka:')+' '+teamLabel(state,state.possession);
@@ -126,12 +153,12 @@ function updatePlayActions(){
 function updateGameButtons(){
   if(!state)return;
   const locked=busy||diceView.rolling(),kickoff=state.kickoff?.phase!=='started';
-  el('draw').disabled=busy||kickoff||state.hand.length===5||state.deckCount===0;
+  // Uzupełnianie kart jest automatyczne dopiero po zakończeniu ruchu.
+  el('draw').disabled=true;
   el('roll').textContent=tr('RZUĆ KOSTKĄ');
   el('roll').disabled=locked||kickoff||!state.canRoll;
   el('reroll').disabled=locked||!state.canReroll;
-  updateKickoffChoice();
-  updatePlayActions();
+  updateKickoffChoice();updatePlayActions();
 }
 function planComputerRoll(delay=1800){
   const choosing=state?.canComputerChooseStarter===true;
@@ -148,25 +175,31 @@ function planComputerRoll(delay=1800){
     computerTimer=null;scheduledComputerSeq=null;
     const valid=choosing?state?.canComputerChooseStarter&&state.dice?.seq===seq:state?.pendingComputerRoll===seq;
     if(session?.token!==token||!valid||currentView!=='game')return;
-    if(busy||kickoffDiceViews.some(d=>d.rolling())){planComputerRoll(250);return;}
+    if(busy||diceView.rolling()||kickoffDiceViews.some(d=>d.rolling())){planComputerRoll(250);return;}
     await act(choosing?'computerChooseStarter':'computerRoll',{afterSeq:seq});
   },delay);
 }
 function settledNotice(next,rollNotice){
   const k=next.kickoff;
-  if(k&&(k.phase!=='started'||next.dice?.kind==='kickoff')){
+  if(k&&k.phase!=='started'){
     const own=k.rolls[next.slot],other=k.rolls[1-next.slot];
     const results=(own!=null&&other!=null)?own+' : '+other+' · ':'';
-    if(k.phase==='started')return results+tr('Rozpoczyna:')+' '+teamLabel(next,k.starter);
     if(k.phase==='choose')return results+tr('Wygrywa losowanie:')+' '+teamLabel(next,k.winner);
     if(own!=null&&other!=null&&own===other)return results+tr('Remis! Ponów losowanie.');
-    if(own==null&&other==null)return tr('Losowanie rozpoczęcia meczu');
     return tr('Losowanie rozpoczęcia meczu');
   }
-  if(!rollNotice)return next.notice||'';
-  const player=next.lastRolls?.[next.slot],bot=next.lastRolls?.[1-next.slot];
-  if(player!=null&&bot!=null)return (lang==='en'?'Your roll: ':'Twój rzut: ')+player+'  ·  '+(computerOpponent(next)?tr('Komputer'):next.players[1-next.slot].nick)+': '+bot;
-  if(player!=null&&next.pendingComputerRoll!=null)return (lang==='en'?'Your roll: ':'Twój rzut: ')+player+(lang==='en'?'  ·  Computer is preparing to roll…':'  ·  Komputer przygotowuje się do rzutu…');
+  if(next.pass){
+    const x=next.pass,attacker=x.attacker===next.slot;
+    return tr({
+      attackRoll:attacker?'Rzuć kostką do podania.':'Atakujący rzuca kostką do podania.',
+      attackBuild:attacker?'Użyj kart ataku lub zatwierdź podanie.':'Atakujący ustala siłę podania.',
+      defenceRoll:attacker?'Obrońca rzuca kostką.':'Rzuć kostką do obrony.',
+      defenceBuild:attacker?'Obrońca ustala siłę obrony.':'Użyj kart obrony lub zakończ obronę.'
+    }[x.phase]);
+  }
+  if(next.playAction?.type==='shoot')return tr('Zasady strzału są w przygotowaniu.');
+  if(next.lastPass)return tr(next.lastPass.success?'Udane podanie! Piłka przesuwa się o jedną strefę.':'Podanie przerwane! Obrońca przejmuje piłkę.');
+  if(k?.phase==='started'&&next.dice?.kind==='kickoff')return tr('Rozpoczyna:')+' '+teamLabel(next,k.starter);
   return next.notice||'';
 }
 function render(next,animateDice=true){
@@ -189,11 +222,19 @@ function render(next,animateDice=true){
     el('leagueTeam'+i).textContent=countryName(country);
   }
   el('deckCount').textContent=Number.isInteger(next.deckCount)?String(next.deckCount):'—';
-  el('hand').replaceChildren();
+  el('hand').replaceChildren();handItems=[];
   for(let i=0;i<5;i++){
     const slot=document.createElement('div');slot.className='slot';
     const card=next.hand[i];
     if(card){
+      handItems.push({element:slot,card});
+      slot.setAttribute('role','button');slot.setAttribute('aria-disabled','true');slot.tabIndex=-1;
+      const use=()=>{
+        if(!busy&&!diceView.rolling()&&state?.pass&&state.playableCardIds?.includes(card.id))
+          void act('usePassCard',{passId:state.pass.id,cardId:card.id});
+      };
+      slot.addEventListener('click',use);
+      slot.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();use();}});
       const artwork=MatchCardCatalog.get(card.type);
       if(artwork){
         slot.classList.add('filled','graphic');
@@ -223,12 +264,12 @@ function render(next,animateDice=true){
   const rollNotice=next.dice&&next.notice===next.dice.nick+(next.dice.reroll?' powtórzył rzut: ':' wyrzucił ')+next.dice.value+'.';
   syncKickoffDice(next,animateDice);
   diceView.show(next.dice?.kind==='kickoff'?null:next.dice,animateDice,()=>{
-    if(state?.dice&&diceView.matches(state.dice)&&state.notice===next.notice&&(rollNotice||state.dice.kind==='kickoff')){
+    if(state?.dice&&diceView.matches(state.dice)&&state.notice===next.notice){
       message(settledNotice(state,rollNotice));
     }
     updateGameButtons();
   });
-  message(diceView.rolling()&&(rollNotice||next.dice?.kind==='kickoff')?next.dice.nick+' rzuca kostką…':settledNotice(next,rollNotice));
+  message(diceView.rolling()&&next.dice?.kind==='play'?next.dice.nick+' rzuca kostką…':settledNotice(next,rollNotice));
   updateGameButtons();planComputerRoll();
 }
 let currentView='lobby';
@@ -288,7 +329,7 @@ async function start(action){
 }
 async function act(action,data={}){
   if(busy||!session)return false;
-  busy=true;el('draw').disabled=true;el('roll').disabled=true;el('reroll').disabled=true;el('kickoffOwn').disabled=true;el('kickoffOther').disabled=true;el('kickoffDraw').disabled=true;el('passAction').disabled=true;el('shootAction').disabled=true;
+  busy=true;el('draw').disabled=true;el('roll').disabled=true;el('reroll').disabled=true;el('kickoffOwn').disabled=true;el('kickoffOther').disabled=true;el('kickoffDraw').disabled=true;el('passAction').disabled=true;el('shootAction').disabled=true;el('confirmPass').disabled=true;
   try{const response=await api(action,{...session,...data});busy=false;applyRoomState(response);return true;}
   catch(e){try{applyRoomState(await api('state',session),false);}catch{}message(e.message);return false;}
   finally{busy=false;updateGameButtons();}
@@ -480,8 +521,9 @@ for(const [id,type] of [['passAction','pass'],['shootAction','shoot']]){
   });
 }
 
-el('roll').addEventListener('click',()=>{if(!el('roll').disabled)void act('roll');});
-el('reroll').addEventListener('click',()=>{if(!el('reroll').disabled)void act('reroll',{afterSeq:state.dice?.seq});});
+el('roll').addEventListener('click',()=>{if(!el('roll').disabled&&state?.pass)void act('roll',{passId:state.pass.id});});
+el('reroll').addEventListener('click',()=>{if(!el('reroll').disabled&&state?.pass)void act('reroll',{passId:state.pass.id,afterSeq:state.dice?.seq});});
+el('confirmPass').addEventListener('click',()=>{if(!el('confirmPass').disabled&&state?.pass)void act('confirmPass',{passId:state.pass.id});});
 el('kickoffDraw').addEventListener('click',()=>{if(state?.canDrawKickoff&&!el('kickoffDraw').disabled)void act('drawKickoff',{afterSeq:state.dice?.seq??0});});
 el('kickoffOwn').addEventListener('click',()=>{if(state?.canChooseStarter&&!el('kickoffOwn').disabled)void act('chooseStarter',{startingSlot:state.slot,afterSeq:state.dice?.seq});});
 el('kickoffOther').addEventListener('click',()=>{if(state?.canChooseStarter&&!el('kickoffOther').disabled)void act('chooseStarter',{startingSlot:1-state.slot,afterSeq:state.dice?.seq});});
