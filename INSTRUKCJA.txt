@@ -410,3 +410,20 @@ v1047 — flagi i kolejny mecz:
 - Nowy mecz ma świeżą talię, punkty bazowe, wynik 0:0 i losowanie rozpoczęcia.
   Poprzedni wynik nadal jest w tabeli, naliczony dokładnie raz.
 - PL/EN. Cache PWA v1047. Nadal lokalny tryb testowy w jednej przeglądarce.
+
+v1048 — zegar meczu:
+- 10 minut czasu rzeczywistego = 90 minut meczu (9 razy szybciej).
+  Zegar w prawym górnym rogu boiska, od 00:00 do 90:00.
+- Start dopiero po rozstrzygnięciu losowania i wyborze rozpoczynającego.
+  Czas jest wspólny, liczony z zapisanego momentu rozpoczęcia, bez pauzy
+  podczas otwarcia tabeli, ukrycia karty lub odświeżenia.
+- Po 90:00 koniec bez względu na stan kart. Nierozstrzygnięta akcja
+  zostaje przerwana; liczą się tylko zdobyte wcześniej bramki.
+  Zapis wyniku w tabeli i okno „Grasz dalej?” tak jak przy innych końcach.
+- Przewaga 3 bramek i koniec kart nadal kończą mecz wcześniej;
+  zegar zamraża się na chwili zakończenia.
+- Rewanż: nowy czas od 00:00. W trwającym meczu ze starszej wersji
+  zegar rozpoczyna się przy pierwszym odczycie po aktualizacji.
+- W lokalnym trybie testowym, gdy przeglądarka jest całkowicie zamknięta,
+  upływ limitu jest rozliczany przy następnym odczycie pokoju.
+- PL/EN. Cache PWA v1048.

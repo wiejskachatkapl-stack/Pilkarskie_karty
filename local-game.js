@@ -30,6 +30,8 @@
     // Kopie tego samego wzoru mają osobne identyfikatory i są tasowane bez zwracania.
     const CARD_VERSION=6;
     const CARD_LIMIT=5;
+    const MATCH_DURATION_MS=10*60*1000;
+    const MATCH_GAME_SECONDS=90*60;
     const DISCARD_COUNT=6;
     const available=new Set(availableTypes);
     const missing=matchCards.list.filter(card=>!available.has(card.type));
@@ -66,7 +68,7 @@
       if(results.some(r=>r.id===room.matchId))return;
       results.push({id:room.matchId,teams:room.players.map((p,i)=>teamOf(p,i).id),
         score:[...room.matchEnd.score],computer:room.players.some(p=>p.isComputer===true),
-        reason:room.matchEnd.reason,finishedAt:Date.now()});
+        reason:room.matchEnd.reason,finishedAt:Number.isFinite(room.matchEndedAt)?room.matchEndedAt:Date.now()});
       storage.setItem(leagueKey,JSON.stringify(results));
     }
     function league(){
@@ -248,7 +250,7 @@
       room.rollSeq=Math.max(Number(room.rollSeq)||0,Number(room.dice?.seq)||0);
       room.dice=null;room.lastRolls=[null,null];room.botPending=null;
       room.kickoff={phase:'draw',round:1,rolls:[null,null],winner:null,starter:null};
-      room.possession=null;room.playAction=null;room.pass=null;room.lastPass=null;room.restart=null;room.specialEvent=null;room.matchEnd=null;room.matchId=null;room.score=[0,0];room.ball=pitch.CENTER;room.firstPlayRoll=true;
+      room.possession=null;room.playAction=null;room.pass=null;room.lastPass=null;room.restart=null;room.specialEvent=null;room.matchEnd=null;room.matchId=null;room.matchStartedAt=null;room.matchEndedAt=null;room.score=[0,0];room.ball=pitch.CENTER;room.firstPlayRoll=true;
     }
     // Nowy mecz ma własną, świeżą talię, punkty i wybór reprezentacji.
     function prepareNextRound(room,keep,keepConfirmed=false){
@@ -309,6 +311,7 @@
     }
     function completeKickoff(room,starter){
       room.kickoff.phase='started';room.kickoff.starter=starter;ensureMatchId(room);
+      room.matchStartedAt=Date.now();room.matchEndedAt=null;
       room.possession=starter;room.ball=pitch.CENTER;room.playAction=null;room.pass=null;room.lastPass=null;room.restart=null;room.specialEvent=null;room.firstPlayRoll=true;
       room.lastRolls=[null,null];room.botPending=null;
       room.notice=room.players[starter].nick+' rozpoczyna mecz.';
@@ -337,9 +340,13 @@
       const diff=room.score[0]-room.score[1];
       // Stały fragment przyznany ostatnią kartą należy jeszcze rozegrać.
       const outOfCards=room.deck.length===0&&room.players.some(p=>p.hand.length===0);
-      const reason=Math.abs(diff)>=3?'goalDifference':outOfCards&&!room.pass&&!room.restart?'cardsExhausted':null;
+      const now=Date.now();
+      const timedOut=Number.isFinite(room.matchStartedAt)&&now>=room.matchStartedAt+MATCH_DURATION_MS;
+      // 90:00 jest bezwzględnym końcem meczu, także w trakcie nierozstrzygniętej akcji.
+      const reason=Math.abs(diff)>=3?'goalDifference':timedOut?'timeLimit':outOfCards&&!room.pass&&!room.restart?'cardsExhausted':null;
       if(!reason)return false;
       room.matchEnd={reason,winner:diff===0?null:diff>0?0:1,score:[...room.score]};
+      room.matchEndedAt=Number.isFinite(room.matchStartedAt)?Math.max(room.matchStartedAt,Math.min(now,room.matchStartedAt+MATCH_DURATION_MS)):now;
       clearAction(room);
       room.notice='MECZ ZAKOŃCZONY';
       return true;
@@ -631,6 +638,11 @@
       }
       if(room.restart===undefined){room.restart=null;changed=true;}
       if(room.matchEnd===undefined){room.matchEnd=null;changed=true;}
+      // W trwającym meczu ze starszej wersji nie znamy czasu rozpoczęcia.
+      // Jeden zapis przy pierwszym odczycie uruchamia zegar wspólny dla obu kart.
+      if(!Number.isFinite(room.matchStartedAt)&&room.kickoff?.phase==='started'&&!room.matchEnd){room.matchStartedAt=Date.now();changed=true;}
+      if(room.matchStartedAt===undefined){room.matchStartedAt=null;changed=true;}
+      if(room.matchEndedAt===undefined){room.matchEndedAt=null;changed=true;}
       if(room.specialEvent===undefined){room.specialEvent=null;changed=true;}
       if(room.pass&&room.pass.mode===undefined){room.pass.mode='normal';changed=true;}
       if(room.lastPass&&room.lastPass.mode===undefined){room.lastPass.mode='normal';changed=true;}
@@ -677,6 +689,7 @@
         readyToPlay:allReady(room),
         canChangeTeam:!room.players[slot].teamLocked,
         kickoff:room.kickoff,matchEnd:room.matchEnd??null,matchId:room.matchId??null,
+        matchClock:Number.isFinite(room.matchStartedAt)?{startedAt:room.matchStartedAt,endsAt:room.matchStartedAt+MATCH_DURATION_MS,stoppedAt:room.matchEndedAt??null,gameSeconds:MATCH_GAME_SECONDS}:null,
         continueWaiting:Boolean(room.matchEnd&&room.players[slot].continueMatch),
         nextRound:room.nextRound??0,canSplitNextRoom:Boolean(room.matchEnd&&room.players[slot].continueMatch||room.nextRound&&!room.matchEnd&&room.kickoff?.phase!=='started'),
         possession:room.possession,

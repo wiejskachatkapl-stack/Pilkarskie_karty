@@ -231,7 +231,7 @@ function planComputerRoll(delay=1800){
   },delay);
 }
 function settledNotice(next,rollNotice){
-  if(next.matchEnd)return tr('MECZ ZAKOŃCZONY')+' · '+tr(next.matchEnd.reason==='goalDifference'?'3 bramki przewagi':'Brak kart do gry');
+  if(next.matchEnd)return tr('MECZ ZAKOŃCZONY')+' · '+tr(({goalDifference:'3 bramki przewagi',cardsExhausted:'Brak kart do gry',timeLimit:'Koniec czasu gry (90:00)'})[next.matchEnd.reason]||'Koniec meczu');
   const k=next.kickoff;
   if(k&&k.phase!=='started'){
     const own=k.rolls[next.slot],other=k.rolls[1-next.slot];
@@ -277,6 +277,51 @@ function settledNotice(next,rollNotice){
   }
   if(k?.phase==='started'&&next.dice?.kind==='kickoff')return tr('Rozpoczyna:')+' '+teamLabel(next,k.starter);
   return next.notice||'';
+}
+let matchClockTimer=null,clockRequest=null;
+function clearMatchClockTimer(){
+  if(matchClockTimer!==null)clearTimeout(matchClockTimer);
+  matchClockTimer=null;
+}
+function clockText(seconds){
+  return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+}
+function scheduleClockTick(delay=100){
+  clearMatchClockTimer();
+  matchClockTimer=setTimeout(()=>{matchClockTimer=null;refreshMatchClock();},delay);
+  // W przeglądarce uchwyt jest liczbą, w testach Node nie blokujemy procesu.
+  matchClockTimer?.unref?.();
+}
+function refreshMatchClock(){
+  clearMatchClockTimer();
+  const clock=state?.matchClock,element=el('matchClock');
+  if(currentView!=='game'||!state){
+    element.textContent='00:00';element.dataset.phase='waiting';return;
+  }
+  if(!clock){
+    element.textContent=state.matchEnd?'—':'00:00';element.dataset.phase='waiting';return;
+  }
+  const now=Date.now(),until=clock.endsAt-clock.startedAt;
+  const observed=Number.isFinite(clock.stoppedAt)?clock.stoppedAt:now;
+  const elapsed=Math.max(0,Math.min(until,observed-clock.startedAt));
+  const seconds=Math.min(clock.gameSeconds,Math.floor(elapsed*clock.gameSeconds/until));
+  element.textContent=clockText(seconds);
+  element.dataset.phase=state.matchEnd?'finished':seconds>=80*60?'late':'running';
+  if(state.matchEnd)return;
+  if(now<clock.endsAt){scheduleClockTick(Math.min(100,clock.endsAt-now));return;}
+  if(busy||clockRequest||!session){scheduleClockTick(150);return;}
+  // Po osiągnięciu 90:00 odczyt stanu pod blokadą pokoju kończy mecz
+  // i zapisuje tabelę. Nawet przy dwóch otwartych kartach tylko raz.
+  const key={token:session.token,matchId:state.matchId};
+  clockRequest=key;
+  void api('state',session).then(next=>{
+    if(session?.token===key.token&&state?.matchId===key.matchId)applyRoomState(next,false);
+  }).catch(error=>{
+    if(session?.token===key.token&&state?.matchId===key.matchId)message(error.message);
+  }).finally(()=>{
+    if(clockRequest===key)clockRequest=null;
+    if(session?.token===key.token&&state?.matchId===key.matchId&&!state.matchEnd)scheduleClockTick(250);
+  });
 }
 function render(next,animateDice=true){
   state=next;
@@ -346,7 +391,7 @@ function render(next,animateDice=true){
     updateGameButtons();
   });
   message(!next.matchEnd&&diceView.rolling()&&next.dice?.kind==='play'?next.dice.nick+' rzuca kostką…':settledNotice(next,rollNotice));
-  updateGameButtons();planComputerRoll();if(el('league').open)renderLeague();
+  updateGameButtons();refreshMatchClock();planComputerRoll();if(el('league').open)renderLeague();
 }
 function updateMatchPrompt(){
   const dlg=el('matchPrompt'),ending=state?.matchEnd;
@@ -358,7 +403,7 @@ function updateMatchPrompt(){
   el('matchPromptScore').textContent=ending.score.join(' : ');
   el('matchPromptWinner').textContent=ending.winner===null?tr('REMIS'):tr('Wygrywa:')+' '+teamLabel(state,ending.winner);
   el('matchPromptQuestion').textContent=tr(waiting?'Czekasz na decyzję rywala…':'Grasz dalej?');
-  el('matchPromptDetail').textContent=waiting?tr('Możesz poczekać albo utworzyć nowy pokój dla innego przeciwnika.'):tr('Wybierzesz reprezentację do następnego meczu.');
+  el('matchPromptDetail').textContent=waiting?tr('Możesz poczekać albo utworzyć nowy pokój dla innego przeciwnika.'):(ending.reason==='timeLimit'?tr('Koniec czasu gry (90:00)')+' · ':'')+tr('Wybierzesz reprezentację do następnego meczu.');
   el('matchPromptYes').classList.toggle('hidden',waiting);
   el('matchPromptYes').disabled=busy||waiting;
   el('matchPromptNo').disabled=busy;
@@ -402,6 +447,7 @@ let currentView='lobby';
 function setView(view){
   for(const id of ['lobby','modeScreen','setupCountry','game'])el(id).classList.toggle('hidden',id!==view);
   currentView=view;
+  if(view!=='game')clearMatchClockTimer();
 }
 function applyRoomState(next,animateDice=true){
   state=next;
@@ -444,6 +490,7 @@ window.addEventListener('storage',async event=>{
   try{const next=await api('state',session);if(session?.token===token)applyRoomState(next);}
   catch(e){if(session?.token===token)goLobby(e.message);}
 });
+window.addEventListener('focus',()=>{if(currentView==='game')refreshMatchClock();});
 function goLobby(text=''){
   if(el('matchPrompt').open)el('matchPrompt').close();
   if(el('countryPicker').open)el('countryPicker').close();
@@ -468,7 +515,7 @@ async function act(action,data={}){
   if(busy||!session)return false;
   busy=true;el('draw').disabled=true;el('roll').disabled=true;el('reroll').disabled=true;el('kickoffOwn').disabled=true;el('kickoffOther').disabled=true;el('kickoffDraw').disabled=true;el('passAction').disabled=true;el('shootAction').disabled=true;el('confirmPass').disabled=true;
   try{const response=await api(action,{...session,...data});busy=false;applyRoomState(response);return true;}
-  catch(e){try{applyRoomState(await api('state',session),false);}catch{}message(e.message);return false;}
+  catch(e){try{applyRoomState(await api('state',session),false);}catch{}if(!state?.matchEnd)message(e.message);return false;}
   finally{busy=false;updateGameButtons();}
 }
 // Wybór kraju nie zmienia kart akcji, wyniku ani stanu piłki.
