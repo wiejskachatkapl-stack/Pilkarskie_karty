@@ -334,3 +334,17 @@ v1042 – zwykłe podanie (bez efektów kart specjalnych).
   w razie potrzeby, najmniejsza wystarczająca kombinacja kart obrony.
   Nie używa przewalania samodzielnie. Strzały i karty specjalne później.
 - PL/EN, boisko bez zmian. Cache PWA: v1042.
+
+v1043 – strzał oraz domyślne podanie.
+- Atakujący deklaruje PODANIE lub STRZAŁ przed swoim rzutem; do rzutu
+  można zmienić deklarację. Brak deklaracji przy rzucie oznacza
+  podanie. W strefie 5 trzeba wybrać STRZAŁ (podanie niedozwolone).
+- Siła strzału = atak + kostka + karty ataku minus kara za odległość:
+  strefa 1: -6, strefa 2: -4, strefa 3: -3, strefa 4: -2, strefa 5: 0.
+  Obrona bez zmiany, remisy na korzyść obrońcy; karty i P jak przy podaniu.
+- Udany strzał: gol i wznowienie przez rywala od środka.
+  Obrona udana: piłka dla obrońcy we własnym PK.
+  Te następstwa są na razie przyjęte do testu; szczegóły dalszych zasad
+  mogą je doprecyzować. Po obu przypadkach uzupełniamy ręce do 5 kart.
+- Komputer testowo podaje do strefy 5 i tam strzela. PL/EN.
+- Cache PWA: v1043; grafiki i boisko bez zmian.

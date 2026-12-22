@@ -82,14 +82,18 @@
     function newPlayer(nick,slot){const player={nick,teamId:catalog.defaults[slot],teamReady:false,teamLocked:false,token:randomString(40,'0123456789abcdef'),hand:[]};ensurePoints(player,slot);return player;}
     const allReady=room=>room.players.every(p=>p?.teamReady===true);
     const validRoll=value=>Number.isInteger(value)&&value>=1&&value<=6;
-    // Jedna aktywna akcja podania, z dwiema kolejnymi fazami.
+    // Podanie i strzał korzystają z tych samych faz ataku i obrony.
+    const SHOT_PENALTY=Object.freeze({1:6,2:4,3:3,4:2,5:0});
+    const SHOT_SAVE_AT='defenderBox';
+    const actionType=x=>x?.type==='shoot'?'shoot':'pass';
     function legalActions(room,slot){
-      if(!allReady(room)||room.kickoff?.phase!=='started'||room.possession!==slot||room.pass)return [];
+      if(!allReady(room)||room.kickoff?.phase!=='started'||room.possession!==slot)return [];
+      if(room.pass&&(room.pass.phase!=='attackRoll'||room.pass.attacker!==slot||room.pass.attackRoll!=null))return [];
       const zone=pitch.forTeam(room.ball,slot);
       if(!pitch.isZone(zone))return [];
       return zone===pitch.AWAY_BOX?['shoot']:['pass','shoot'];
     }
-    const attackStrength=x=>x.attackRoll==null?null:x.attackBase+x.attackRoll+x.attackBonus;
+    const attackStrength=x=>x.attackRoll==null?null:x.attackBase+x.attackRoll+x.attackBonus-(x.penalty||0);
     const defenceStrength=x=>x.defenceRoll==null?null:x.defenceBase+x.defenceRoll+x.defenceBonus;
     const actor=x=>!x?null:x.phase.startsWith('attack')?x.attacker:1-x.attacker;
     const passSnapshot=x=>x?{...x,attackTotal:attackStrength(x),defenceTotal:defenceStrength(x)}:null;
@@ -99,22 +103,24 @@
           throw Error('W polu karnym rywala można tylko strzelać.');
         throw Error('Tylko drużyna posiadająca piłkę może wybrać podanie lub strzał.');
       }
+      // Deklarację wolno zmienić tylko zanim padnie pierwszy rzut.
+      if(room.pass?.phase==='attackRoll'&&room.pass.type===type)return;
       room.playAction={slot,type,ball:room.ball};
-      if(type==='pass'){
-        room.passSeq=(Number(room.passSeq)||0)+1;
-        room.pass={id:room.passSeq,attacker:slot,origin:room.ball,phase:'attackRoll',
-          attackBase:room.players[slot].points.a,defenceBase:room.players[1-slot].points.o,
-          attackRoll:null,defenceRoll:null,attackBonus:0,defenceBonus:0,
-          attackCards:[],defenceCards:[]};
-        room.lastPass=null;room.lastRolls=[null,null];
-        room.notice='Atakujący rzuca kostką do podania.';
-      }else room.notice='Zasady strzału są w przygotowaniu.';
+      room.passSeq=(Number(room.passSeq)||0)+1;
+      const zone=pitch.forTeam(room.ball,slot);
+      room.pass={id:room.passSeq,type,attacker:slot,origin:room.ball,zone,phase:'attackRoll',
+        penalty:type==='shoot'?SHOT_PENALTY[zone]:0,
+        attackBase:room.players[slot].points.a,defenceBase:room.players[1-slot].points.o,
+        attackRoll:null,defenceRoll:null,attackBonus:0,defenceBonus:0,
+        attackCards:[],defenceCards:[]};
+      room.lastPass=null;room.lastRolls=[null,null];
+      room.notice=type==='shoot'?'Atakujący rzuca kostką do strzału.':'Atakujący rzuca kostką do podania.';
     }
     const pendingBot=room=>Number.isInteger(room.botPending);
     function botReady(room){
       if(!allReady(room)||room.kickoff?.phase!=='started')return false;
       if(room.pass)return room.players[actor(room.pass)]?.isComputer===true;
-      return room.players[room.possession]?.isComputer===true&&room.playAction?.type!=='shoot';
+      return room.players[room.possession]?.isComputer===true&&legalActions(room,room.possession).length>0;
     }
     function scheduleBot(room){
       if(!botReady(room)){
@@ -126,8 +132,10 @@
       room.botPending=room.botSeq;return true;
     }
     function canRoll(room,slot){
-      return allReady(room)&&room.kickoff?.phase==='started'&&actor(room.pass)===slot&&
-        ['attackRoll','defenceRoll'].includes(room.pass?.phase);
+      if(!allReady(room)||room.kickoff?.phase!=='started')return false;
+      // Rzut bez deklaracji oznacza podanie, o ile podanie jest w tej strefie dozwolone.
+      if(!room.pass)return legalActions(room,slot).includes('pass');
+      return actor(room.pass)===slot&&['attackRoll','defenceRoll'].includes(room.pass.phase);
     }
     function canReroll(room,slot){
       return allReady(room)&&actor(room.pass)===slot&&
@@ -186,21 +194,30 @@
       room.notice=kickoffTie(room)?'Remis! Ponów losowanie.':'Wygrywa losowanie: '+room.players[room.kickoff.winner].nick;
     }
     function finishPass(room,success){
-      const x=room.pass;
+      const x=room.pass,shoot=actionType(x)==='shoot',defender=1-x.attacker;
       room.lastPass={...passSnapshot(x),phase:'done',success};
       room.pass=null;room.playAction=null;room.botPending=null;
-      if(success){
+      if(success&&!shoot){
         const zone=pitch.forTeam(x.origin,x.attacker);
         room.ball=pitch.toAbsolute(zone+1,x.attacker);
         room.notice='Udane podanie! Piłka przesuwa się o jedną strefę.';
+        return; // Udane podanie nie kończy ruchu i nie uzupełnia ręki.
+      }
+      room.possession=defender;
+      if(shoot&&success){
+        room.score[x.attacker]++;
+        room.ball=pitch.CENTER;
+        room.notice='GOOOL! Rywal rozpoczyna od środka.';
+      }else if(shoot){
+        room.ball=SHOT_SAVE_AT==='defenderBox'?pitch.toAbsolute(pitch.HOME_BOX,defender):x.origin;
+        room.notice='Strzał obroniony! Obrońca przejmuje piłkę.';
       }else{
-        room.possession=1-x.attacker;
         room.notice='Podanie przerwane! Obrońca przejmuje piłkę.';
-        // Tylko po zmianie posiadania; uzupełniamy ręce do 5, bez zwracania zużytych kart.
-        for(let i=0;i<CARD_LIMIT&&room.deck.length;i++){
-          for(const slot of [x.attacker,1-x.attacker]){
-            if(room.players[slot].hand.length<CARD_LIMIT&&room.deck.length)dealOne(room,room.players[slot]);
-          }
+      }
+      // Koniec ruchu: strata piłki lub gol. Obie ręce uzupełniamy do pięciu.
+      for(let i=0;i<CARD_LIMIT&&room.deck.length;i++){
+        for(const slot of [x.attacker,defender]){
+          if(room.players[slot].hand.length<CARD_LIMIT&&room.deck.length)dealOne(room,room.players[slot]);
         }
       }
     }
@@ -247,7 +264,7 @@
     function botStep(room,slot){
       if(!room.pass){
         const legal=legalActions(room,slot);
-        if(!legal.length||room.playAction?.type==='shoot')return;
+        if(!legal.length)return;
         selectPlayAction(room,slot,legal[0]);
         if(room.pass)rollPass(room,slot);
         return;
@@ -386,8 +403,20 @@
           !['attackRoll','attackBuild','defenceRoll','defenceBuild'].includes(room.pass.phase))){
         room.pass=null;room.playAction=null;room.botPending=null;changed=true;
       }
-      if(!room.pass&&room.playAction!==null&&(room.playAction?.type!=='shoot'||room.playAction.ball!==room.ball||room.playAction.slot!==room.possession)){
-        room.playAction=null;changed=true;
+      if(room.pass&&room.pass.type===undefined){
+        room.pass.type='pass';room.pass.penalty=0;
+        room.pass.zone=pitch.forTeam(room.pass.origin,room.pass.attacker);changed=true;
+      }
+      if(room.lastPass&&room.lastPass.type===undefined){
+        room.lastPass.type='pass';room.lastPass.penalty=0;
+        room.lastPass.zone=pitch.forTeam(room.lastPass.origin,room.lastPass.attacker);changed=true;
+      }
+      if(!room.pass&&room.playAction!==null){
+        const pendingShot=room.playAction?.type==='shoot'&&room.playAction.ball===room.ball&&room.playAction.slot===room.possession&&
+          legalActions(room,room.possession).includes('shoot');
+        if(pendingShot)selectPlayAction(room,room.possession,'shoot');
+        else room.playAction=null;
+        changed=true;
       }
       for(let i=0;i<room.players.length;i++){
         const player=room.players[i];if(!player)continue;
@@ -418,6 +447,7 @@
         possession:room.possession,
         playAction:room.playAction,
         pass:passSnapshot(room.pass),lastPass:room.lastPass??null,
+        shotPenalty:SHOT_PENALTY[pitch.forTeam(room.ball,slot)]??null,
         canConfirmPass:canConfirmPass(room,slot),playableCardIds:playableCards(room,slot),
         availableActions:legalActions(room,slot),
         canDrawKickoff:allReady(room)&&room.kickoff.phase==='draw',
@@ -486,7 +516,15 @@
         if(data.ball!==room.ball)throw Error('Pozycja piłki się zmieniła. Spróbuj ponownie.');
         selectPlayAction(room,slot,data.type);
       }else if(action==='roll'){
-        checkPassId(room,data);
+        if(!room.pass){
+          if(data.passId!=null||data.ball!==room.ball||data.afterActionId!==(room.lastPass?.id??null))
+            throw Error('Akcja już się zmieniła. Spróbuj ponownie.');
+          if(!legalActions(room,slot).includes('pass')){
+            if(legalActions(room,slot).includes('shoot'))throw Error('W polu karnym rywala wybierz STRZAŁ.');
+            throw Error('Tylko drużyna posiadająca piłkę może wybrać podanie lub strzał.');
+          } 
+          selectPlayAction(room,slot,'pass');
+        }else checkPassId(room,data);
         rollPass(room,slot);
       }else if(action==='usePassCard'){
         checkPassId(room,data);
