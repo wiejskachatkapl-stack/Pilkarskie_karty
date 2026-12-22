@@ -396,3 +396,17 @@ v1046 — tabela wyników i czytelność rozgrywki:
   Pasek tury pokazuje aktualnego wykonawcę osobno od posiadacza piłki.
 - Dostępne karty świecą zielono (funkcyjne złoto), pozostałe przygasają.
 - PL/EN. Cache PWA v1046.
+
+v1047 — flagi i kolejny mecz:
+- Zamiast napisów na boisku są flagi z istniejących kart: rywal w lewym
+  górnym rogu, własna drużyna w prawym dolnym. Nie dodano żadnych grafik.
+- Po zakończeniu meczu pojawia się wynik i pytanie „Grasz dalej?”.
+- NIE: wyjście do menu. TAK: decyzja niezależna od rywala. Można poczekać
+  w tym samym pokoju lub wybrać NOWY POKÓJ dla innego przeciwnika.
+- Po decyzji obu graczy lub po odejściu rywala przechodzimy do wyboru
+  reprezentacji. Wcześniejsza reprezentacja jest wstępnie wybrana,
+  można ją zmienić. Jeśli zostaje jeden gracz, czeka na kolejnego;
+  opcja gry z komputerem pozostaje dostępna.
+- Nowy mecz ma świeżą talię, punkty bazowe, wynik 0:0 i losowanie rozpoczęcia.
+  Poprzedni wynik nadal jest w tabeli, naliczony dokładnie raz.
+- PL/EN. Cache PWA v1047. Nadal lokalny tryb testowy w jednej przeglądarce.
