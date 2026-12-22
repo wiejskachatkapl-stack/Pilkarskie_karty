@@ -348,3 +348,26 @@ v1043 – strzał oraz domyślne podanie.
   mogą je doprecyzować. Po obu przypadkach uzupełniamy ręce do 5 kart.
 - Komputer testowo podaje do strefy 5 i tam strzela. PL/EN.
 - Cache PWA: v1043; grafiki i boisko bez zmian.
+
+v1044 – karty funkcyjne i „wszystko do ataku/obrony”.
+- Spalony: faza obrony przed lub po rzucie, strefy 3/4 atakującego;
+  przejęcie piłki w miejscu akcji i uzupełnianie obu rąk.
+- Rzut rożny: wolny ze strefy 4 atakującego; faul: wolny tam,
+  gdzie akcja, lub karny w PK rywala. Bez dobierania przy przyznaniu.
+- Kontra: maks. 2 strefy; kontratak: strefa 5; przed rzutem, bez
+  dobierania. Jeśli wybrano wcześniej akcję, deklaracja jest anulowana.
+- Samodzielna karta RZUT WOLNY: posiadacz przed rzutem, strefy 2/3/4.
+  Karta KARNY: posiadacz przed rzutem, z dowolnej strefy.
+  Przyznany stały fragment nie zużywa dodatkowej karty z ręki.
+- Wolny: A/rzut/odległość strzału vs O/rzut; remis dla atakującego.
+  Karny: tylko oczka, remis = gol; po golu rywal strefa 2, po obronie 1.
+- Faul/symulant: obie drużyny, w dowolnej fazie zwykłej gry.
+  Pojedynek wyłącznie oczka (pierwszy gracz używający karty).
+  Wygrana używającego: wolny/karny w miejscu akcji, bez dobierania;
+  przegrana lub remis: piłka dla rywala i uzupełnienie obu rąk.
+- Wszystkie stałe fragmenty i pojedynek: bez kart i bez przewalania.
+- Gdy talia pusta, obie ręce mają min. 1 kartę, posiadacz przed
+  rzutem może raz przenieść połowę drugiej statystyki (w dół) do
+  wybranej. Druga spada do 0, wartości zapisane do końca meczu.
+- Podświetlenie dodatkowych legalnych kart na złoto; bot ma prostą
+  strategię testową. Liczba kart i grafiki bez zmian. Cache v1044.

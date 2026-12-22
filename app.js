@@ -117,6 +117,8 @@ function updatePlayActions(){
   const allowed=show?(state.availableActions||[]):[];
   const row=el('playActionRow'),buttons=el('playActionButtons'),confirm=el('confirmPass');
   const locked=busy||diceView.rolling();
+  el('allInActions').classList.toggle('hidden',!show||!state.canAllIn);
+  for(const id of ['allAttack','allDefence'])el(id).disabled=locked||!state.canAllIn;
   row.classList.toggle('hidden',!show);
   const panel=el('gamePanel');
   panel.classList.toggle('has-play-action',Boolean(show));
@@ -126,7 +128,7 @@ function updatePlayActions(){
     button.classList.toggle('hidden',!canUse);
     button.disabled=locked||!canUse;
     button.setAttribute('aria-pressed',String(canUse&&state.playAction?.type===type&&state.playAction?.slot===state.slot));
-    if(type==='shoot'&&canUse)button.title=tr('Kara za odległość:')+' −'+state.shotPenalty;
+    if(type==='shoot'&&canUse)button.title=state.restart?.kind==='penalty'?tr('Rzut karny'):tr('Kara za odległość:')+' −'+state.shotPenalty;
   }
   confirm.classList.toggle('hidden',!state.canConfirmPass||!show);
   confirm.disabled=locked||!state.canConfirmPass;
@@ -134,6 +136,7 @@ function updatePlayActions(){
   for(const {element,card} of handItems){
     const playable=show&&state.playableCardIds?.includes(card.id),active=playable&&!locked;
     element.classList.toggle('playable-card',active);
+    element.classList.toggle('playable-special',active&&card.category==='specjalna');
     element.tabIndex=active?0:-1;
     element.setAttribute('aria-disabled',String(!active));
     element.title=active?tr('Użyj karty')+': '+tr(card.name):tr(card.name);
@@ -143,14 +146,18 @@ function updatePlayActions(){
   el('passTotals').classList.toggle('hidden',!x);
   if(x){
     const rolling=diceView.rolling()&&state.dice?.kind==='play';
-    el('attackStrength').textContent=tr(x.type==='shoot'?'Strzał':'Podanie')+': '+strengthText(x.attackBase,x.attackRoll,x.attackBonus,x.attackTotal,rolling&&state.dice.slot===x.attacker,x.type==='shoot'?x.penalty: null);
-    el('defenceStrength').textContent=tr('Obrona')+': '+strengthText(x.defenceBase,x.defenceRoll,x.defenceBonus,x.defenceTotal,rolling&&state.dice.slot===1-x.attacker);
+    const countOnly=x.mode==='penalty'||x.mode==='simulation';
+    const a=rolling&&state.dice.slot===x.attacker,d=rolling&&state.dice.slot===1-x.attacker;
+    const label=x.mode==='simulation'?'Faul/symulant':x.mode==='penalty'?'Rzut karny':x.type==='shoot'?'Strzał':'Podanie';
+    el('attackStrength').textContent=tr(label)+': '+(countOnly?(a?'…':x.attackRoll??'—'):strengthText(x.attackBase,x.attackRoll,x.attackBonus,x.attackTotal,a,x.type==='shoot'?x.penalty:null));
+    el('defenceStrength').textContent=tr(x.mode==='simulation'?'Rywal':'Obrona')+': '+(countOnly?(d?'…':x.defenceRoll??'—'):strengthText(x.defenceBase,x.defenceRoll,x.defenceBonus,x.defenceTotal,d));
     el('passTotals').classList.toggle('pass-finished',x.phase==='done'&&!rolling);
   }
   if(!show){el('possessionStatus').textContent='';return;}
   const label=state.possession===state.slot?tr('Twoja piłka'):tr('Piłka:')+' '+teamLabel(state,state.possession);
   const selected=state.playAction?.type;
-  el('possessionStatus').textContent=label+(selected?' · '+tr(selected==='pass'?'Podanie':'Strzał'):'');
+  const restart=state.restart?.kind==='penalty'?tr('Rzut karny'):state.restart?.kind==='freeKick'?tr('Rzut wolny'):'';
+  el('possessionStatus').textContent=state.pass?.mode==='simulation'?tr('Faul/symulant — pojedynek kostką'):label+(restart?' · '+restart:'')+(selected&&state.restart?.kind!=='penalty'?' · '+tr(selected==='pass'?'Podanie':'Strzał'):'');
 }
 function updateGameButtons(){
   if(!state)return;
@@ -191,8 +198,28 @@ function settledNotice(next,rollNotice){
     if(own!=null&&other!=null&&own===other)return results+tr('Remis! Ponów losowanie.');
     return tr('Losowanie rozpoczęcia meczu');
   }
+  const ev=next.specialEvent?.kind;
+  if(ev){
+    const events={
+      kontra:'Kontra! Piłka przesuwa się do przodu.',
+      kontratak:'Kontratak! Piłka w PK rywala.',
+      spalony:'Spalony! Obrońca przejmuje piłkę.',
+      corner:'Rzut rożny! Atakujący otrzymuje rzut wolny.',
+      foul:next.restart?.kind==='penalty'?'Faul! Rzut karny.':'Faul! Rzut wolny.',
+      freeKick:'Karta RZUT WOLNY! Wybierz podanie lub strzał.',
+      penalty:'Karta KARNY! Rzuć kostką do karnego.',
+      simulation:'Faul/symulant — pojedynek kostką.',
+      simulationWin:next.restart?.kind==='penalty'?'Wygrany pojedynek! Rzut karny.':'Wygrany pojedynek! Rzut wolny.',
+      simulationFail:'Nieudana symulacja! Rywal przejmuje piłkę.',
+      allAttack:'Wszystko do ataku!',
+      allDefence:'Wszystko do obrony!'
+    };
+    if(events[ev])return tr(events[ev])+(next.specialEvent.duelRolls?' ('+next.specialEvent.duelRolls.join(':')+')':'');
+  }
   if(next.pass){
     const x=next.pass,attacker=x.attacker===next.slot,shoot=x.type==='shoot';
+    if(x.mode==='simulation')return tr(x.phase==='attackRoll'?(attacker?'Rzuć kostką w pojedynku.':'Rywal rozpoczyna pojedynek.'):(attacker?'Rywal rzuca kostką w pojedynku.':'Rzuć kostką w pojedynku.'));
+    if(x.mode==='penalty')return tr(x.phase==='attackRoll'?(attacker?'Rzuć kostką do karnego.':'Rywal rzuca kostką do karnego.'):(attacker?'Obrońca broni karnego.':'Rzuć kostką w obronie karnego.'));
     return tr({
       attackRoll:shoot?(attacker?'Rzuć kostką do strzału.':'Atakujący rzuca kostką do strzału.'):(attacker?'Rzuć kostką do podania.':'Atakujący rzuca kostką do podania.'),
       attackBuild:shoot?(attacker?'Użyj kart ataku lub zatwierdź strzał.':'Atakujący ustala siłę strzału.'):(attacker?'Użyj kart ataku lub zatwierdź podanie.':'Atakujący ustala siłę podania.'),
@@ -201,6 +228,8 @@ function settledNotice(next,rollNotice){
     }[x.phase]);
   }
   if(next.lastPass){
+    if(next.lastPass.mode==='simulation')return tr(next.lastPass.success?'Wygrany pojedynek! Rzut wolny.':'Nieudana symulacja! Rywal przejmuje piłkę.');
+    if(next.lastPass.mode==='penalty')return tr(next.lastPass.success?'Gol z karnego! Rywal rozpoczyna na własnej połowie.':'Karny obroniony! Piłka we własnym PK obrońcy.');
     if(next.lastPass.type==='shoot')return tr(next.lastPass.success?'GOOOL! Rywal rozpoczyna od środka.':'Strzał obroniony! Obrońca przejmuje piłkę.');
     return tr(next.lastPass.success?'Udane podanie! Piłka przesuwa się o jedną strefę.':'Podanie przerwane! Obrońca przejmuje piłkę.');
   }
@@ -235,8 +264,8 @@ function render(next,animateDice=true){
       handItems.push({element:slot,card});
       slot.setAttribute('role','button');slot.setAttribute('aria-disabled','true');slot.tabIndex=-1;
       const use=()=>{
-        if(!busy&&!diceView.rolling()&&state?.pass&&state.playableCardIds?.includes(card.id))
-          void act('usePassCard',{passId:state.pass.id,cardId:card.id});
+        if(!busy&&!diceView.rolling()&&state?.playableCardIds?.includes(card.id))
+          void act('usePassCard',{passId:state.pass?.id??null,cardId:card.id,ball:state.ball,afterActionId:state.lastPass?.id??null});
       };
       slot.addEventListener('click',use);
       slot.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();use();}});
@@ -527,6 +556,13 @@ for(const [id,type] of [['passAction','pass'],['shootAction','shoot']]){
 }
 
 el('roll').addEventListener('click',()=>{if(!el('roll').disabled&&state)void act('roll',{passId:state.pass?.id??null,ball:state.ball,afterActionId:state.lastPass?.id??null});});
+for(const [id,target] of [['allAttack','attack'],['allDefence','defence']]){
+  el(id).addEventListener('click',()=>{
+    if(!el(id).disabled&&state?.canAllIn&&confirm(tr('Zmiana statystyk jest nieodwracalna do końca meczu. Potwierdzasz?')))
+      void act('allIn',{target,ball:state.ball,passId:state.pass?.id??null});
+  });
+}
+
 el('reroll').addEventListener('click',()=>{if(!el('reroll').disabled&&state?.pass)void act('reroll',{passId:state.pass.id,afterSeq:state.dice?.seq});});
 el('confirmPass').addEventListener('click',()=>{if(!el('confirmPass').disabled&&state?.pass)void act('confirmPass',{passId:state.pass.id});});
 el('kickoffDraw').addEventListener('click',()=>{if(state?.canDrawKickoff&&!el('kickoffDraw').disabled)void act('drawKickoff',{afterSeq:state.dice?.seq??0});});

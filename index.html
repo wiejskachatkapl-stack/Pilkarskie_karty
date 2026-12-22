@@ -9,17 +9,17 @@
   <link rel="icon" href="./icons/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <title>Mundial</title>
-  <link rel="stylesheet" href="./style.css?v=1043">
-  <script defer src="./i18n.js?v=1043"></script>
-  <script defer src="./countries.js?v=1043"></script>
-  <script defer src="./match-cards.js?v=1043"></script>
-  <script defer src="./card-palette.js?v=1043"></script>
-  <script defer src="./card-language.js?v=1043"></script>
-  <script defer src="./pitch-zones.js?v=1043"></script>
-  <script defer src="./local-game.js?v=1043"></script>
-  <script defer src="./orientation.js?v=1043"></script>
-  <script defer src="./dice.js?v=1043"></script>
-  <script defer src="./app.js?v=1043"></script>
+  <link rel="stylesheet" href="./style.css?v=1044">
+  <script defer src="./i18n.js?v=1044"></script>
+  <script defer src="./countries.js?v=1044"></script>
+  <script defer src="./match-cards.js?v=1044"></script>
+  <script defer src="./card-palette.js?v=1044"></script>
+  <script defer src="./card-language.js?v=1044"></script>
+  <script defer src="./pitch-zones.js?v=1044"></script>
+  <script defer src="./local-game.js?v=1044"></script>
+  <script defer src="./orientation.js?v=1044"></script>
+  <script defer src="./dice.js?v=1044"></script>
+  <script defer src="./app.js?v=1044"></script>
   <script defer src="./pwa.js"></script>
 </head>
 <body>
@@ -33,8 +33,8 @@
     <section class="start-hero" aria-label="Mundial">
       <h1 class="visually-hidden">Mundial</h1>
       <picture class="start-picture">
-        <source media="(max-width: 700px) and (orientation: portrait)" srcset="./assets/tlo-karty-pion.webp?v=1043">
-        <img class="start-scene" src="./assets/tlo-karty.webp?v=1043" alt="Mundial: sześć ożywionych kart rozgrywa mecz na stadionie">
+        <source media="(max-width: 700px) and (orientation: portrait)" srcset="./assets/tlo-karty-pion.webp?v=1044">
+        <img class="start-scene" src="./assets/tlo-karty.webp?v=1044" alt="Mundial: sześć ożywionych kart rozgrywa mecz na stadionie">
       </picture>
     </section>
     <nav class="language-choice" aria-label="Language"><button type="button" data-lang="pl">🇵🇱 Polski</button><button type="button" data-lang="en">🇬🇧 English</button></nav>
@@ -51,7 +51,7 @@
           <button id="join" type="button" class="start-button start-secondary">DOŁĄCZ DO POKOJU <span aria-hidden="true">→</span></button>
         </form>
         <button id="installApp" type="button" class="install-app" hidden>ZAINSTALUJ APLIKACJĘ <span aria-hidden="true">↓</span></button>
-        <p class="local-info">Tryb testowy — z komputerem lub z graczem w drugiej karcie. · v1043</p>
+        <p class="local-info">Tryb testowy — z komputerem lub z graczem w drugiej karcie. · v1044</p>
         <p id="lobbyStatus" class="message" aria-live="polite"></p>
       </div>
     </section>
@@ -59,13 +59,13 @@
 
   <main id="modeScreen" class="pre-match mode-screen hidden" aria-label="Wybór rozgrywki">
     <header class="setup-bar">
-      <span>Gracz: <strong id="modeNick"></strong> <small class="version-mark">v1043</small></span>
+      <span>Gracz: <strong id="modeNick"></strong> <small class="version-mark">v1044</small></span>
       <button type="button" class="setup-room" id="modeRoom">Pokój: <strong id="modeCode"></strong> · Kopiuj</button>
       <button type="button" class="fullscreen-toggle" aria-label="Włącz pełny ekran" aria-pressed="false" title="Pełny ekran">⛶</button><button type="button" class="setup-exit" id="modeExit">WYJŚCIE</button>
     </header>
     <div class="mode-art-area">
       <div class="mode-art">
-        <img src="./assets/menu-rozgrywek.webp?v=1043" alt="" draggable="false">
+        <img src="./assets/menu-rozgrywek.webp?v=1044" alt="" draggable="false">
         <h1 class="visually-hidden">Mundial — wybierz rozgrywkę</h1>
         <button type="button" class="mode-hit mode-single" id="modeSingle" aria-label="Mecz pojedynczy"><span class="visually-hidden">Mecz pojedynczy</span></button>
         <button type="button" class="mode-hit mode-nations" id="modeNations" aria-label="Liga Narodów"><span class="visually-hidden">Liga Narodów</span></button>
@@ -81,7 +81,7 @@
 
   <main id="setupCountry" class="pre-match country-screen hidden" aria-labelledby="setupTitle">
     <header class="setup-bar">
-      <span>Gracz: <strong id="setupNick"></strong> <small class="version-mark">v1043</small></span>
+      <span>Gracz: <strong id="setupNick"></strong> <small class="version-mark">v1044</small></span>
       <button type="button" class="setup-room" id="setupRoom">Pokój: <strong id="setupCode"></strong> · Kopiuj</button>
       <button type="button" class="fullscreen-toggle" aria-label="Włącz pełny ekran" aria-pressed="false" title="Pełny ekran">⛶</button><button type="button" class="setup-exit" id="setupExit">WYJŚCIE</button>
     </header>
@@ -142,6 +142,10 @@
           <button type="button" class="metal-button" id="shootAction" aria-pressed="false" disabled>STRZAŁ</button>
         </div>
         <button type="button" class="metal-button metal-green hidden" id="confirmPass" disabled>ZATWIERDŹ PODANIE</button>
+        <div class="all-in-actions hidden" id="allInActions" role="group" aria-label="Zmiana statystyk do końca meczu">
+          <button type="button" class="metal-button" id="allAttack" disabled>WSZYSTKO DO ATAKU</button>
+          <button type="button" class="metal-button" id="allDefence" disabled>WSZYSTKO DO OBRONY</button>
+        </div>
       </div>
       <div class="hand" id="hand" aria-label="Twoje pięć miejsc na karty"></div>
     </section>
@@ -150,7 +154,7 @@
         <div class="deck-count">Talia: <strong id="deckCount">—</strong></div>
         <div class="deck-space" aria-hidden="true">
           <div class="deck-stack">
-            <div class="deck-back"><img src="./assets/logo-mundial.webp?v=1043" alt="" draggable="false"></div>
+            <div class="deck-back"><img src="./assets/logo-mundial.webp?v=1044" alt="" draggable="false"></div>
           </div>
         </div>
         <button type="button" id="draw" class="red rail-button" title="Karty dobierane są po zakończeniu ruchu." disabled>DOBIERZ KARTĘ</button>

@@ -587,3 +587,12 @@ html[lang=en] .mode-world::after{font-size:3.3cqw}
 
 /* v1043 — deklaracja przed rzutem i czytelna kara odległości strzału. */
 #game .pass-totals span{font-size:clamp(9px,min(calc(1.25 * var(--play-w)),calc(2.4 * var(--play-h))),18px)}
+
+/* v1044 — karty funkcyjne oraz końcowa, nieodwracalna zmiana statystyk. */
+#game .slot.playable-special{outline-color:#ffdf75;box-shadow:0 0 8px #fbc94a9c}
+#game .all-in-actions{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#game .all-in-actions .metal-button{
+  min-width:0;min-height:0;height:clamp(22px,calc(4.5 * var(--play-h)),38px);
+  padding:2px 4px;line-height:1.05;font-size:clamp(9px,min(calc(1.15 * var(--play-w)),calc(2.4 * var(--play-h))),16px);
+  border-color:#e6c46c;
+}
