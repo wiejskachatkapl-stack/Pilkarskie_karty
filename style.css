@@ -535,3 +535,27 @@ html[lang=en] .mode-world::after{font-size:3.3cqw}
 #game .kickoff-results{font-weight:900;color:#d9f6be}
 #game .kickoff-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2%;width:min(95%,650px);justify-self:center}
 #game .kickoff-actions button{font-size:clamp(10px,min(2.2cqw,4cqh),21px);width:100%}
+
+/* v1041 — niewielki pasek posiadania i wyboru działania, poza boiskiem. */
+#game .panel.has-play-action{grid-template-rows:auto minmax(0,1.08fr) auto auto auto minmax(0,1fr)}
+#game .play-action-row{
+  min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;gap:clamp(3px,calc(.7 * var(--play-w)),10px);
+}
+#game .possession-status{
+  margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-weight:750;color:#c5f3ac;
+  font-size:clamp(9px,min(calc(1.3 * var(--play-w)),calc(2.4 * var(--play-h))),17px);
+}
+#game .play-action-buttons{display:flex;align-items:center;gap:clamp(3px,calc(.5 * var(--play-w)),8px)}
+#game .play-action-buttons .metal-button{
+  min-width:0;min-height:0;line-height:1.08;
+  height:clamp(22px,calc(4.5 * var(--play-h)),40px);
+  padding:2px clamp(5px,calc(.8 * var(--play-w)),16px);
+  font-size:clamp(9px,min(calc(1.25 * var(--play-w)),calc(2.4 * var(--play-h))),17px);
+  white-space:nowrap;
+}
+#game .play-action-buttons .metal-button[aria-pressed="true"]{
+  border-color:#c3efaa;background:linear-gradient(180deg,#497d33,#1b481d 56%,#0b2213);
+  box-shadow:0 0 7px #89ec7288,inset 0 1px 5px #fff3;
+}

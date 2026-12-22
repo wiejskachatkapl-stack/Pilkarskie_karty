@@ -105,6 +105,24 @@ function resetKickoffUI(){
   el('kickoffChoice').classList.add('hidden');
   for(const id of ['gamePanel','gameControls','gamePitch'])el(id).inert=false;
 }
+function updatePlayActions(){
+  const show=state?.readyToPlay&&state.kickoff?.phase==='started'&&(state.possession===0||state.possession===1);
+  const allowed=show?(state.availableActions||[]):[];
+  const row=el('playActionRow'),buttons=el('playActionButtons');
+  row.classList.toggle('hidden',!show);
+  el('gamePanel').classList.toggle('has-play-action',Boolean(show));
+  buttons.classList.toggle('hidden',!allowed.length);
+  for(const [id,type] of [['passAction','pass'],['shootAction','shoot']]){
+    const button=el(id),canUse=allowed.includes(type);
+    button.classList.toggle('hidden',!canUse);
+    button.disabled=busy||diceView.rolling()||!canUse;
+    button.setAttribute('aria-pressed',String(canUse&&state.playAction?.type===type&&state.playAction?.slot===state.slot));
+  }
+  if(!show){el('possessionStatus').textContent='';return;}
+  const label=state.possession===state.slot?tr('Twoja piłka'):tr('Piłka:')+' '+teamLabel(state,state.possession);
+  const selected=state.playAction?.type;
+  el('possessionStatus').textContent=label+(selected?' · '+tr(selected==='pass'?'Podanie':'Strzał'):'');
+}
 function updateGameButtons(){
   if(!state)return;
   const locked=busy||diceView.rolling(),kickoff=state.kickoff?.phase!=='started';
@@ -113,6 +131,7 @@ function updateGameButtons(){
   el('roll').disabled=locked||kickoff||!state.canRoll;
   el('reroll').disabled=locked||!state.canReroll;
   updateKickoffChoice();
+  updatePlayActions();
 }
 function planComputerRoll(delay=1800){
   const choosing=state?.canComputerChooseStarter===true;
@@ -269,7 +288,7 @@ async function start(action){
 }
 async function act(action,data={}){
   if(busy||!session)return false;
-  busy=true;el('draw').disabled=true;el('roll').disabled=true;el('reroll').disabled=true;el('kickoffOwn').disabled=true;el('kickoffOther').disabled=true;el('kickoffDraw').disabled=true;
+  busy=true;el('draw').disabled=true;el('roll').disabled=true;el('reroll').disabled=true;el('kickoffOwn').disabled=true;el('kickoffOther').disabled=true;el('kickoffDraw').disabled=true;el('passAction').disabled=true;el('shootAction').disabled=true;
   try{const response=await api(action,{...session,...data});busy=false;applyRoomState(response);return true;}
   catch(e){try{applyRoomState(await api('state',session),false);}catch{}message(e.message);return false;}
   finally{busy=false;updateGameButtons();}
@@ -454,6 +473,13 @@ countryGrid.addEventListener('click',async event=>{
 el('roomForm').addEventListener('submit',e=>{e.preventDefault();start('create');});
 el('join').addEventListener('click',()=>start('join'));
 el('draw').addEventListener('click',()=>{if(!el('draw').disabled)void act('draw');});
+for(const [id,type] of [['passAction','pass'],['shootAction','shoot']]){
+  el(id).addEventListener('click',()=>{
+    if(!el(id).disabled&&state?.availableActions?.includes(type))
+      void act('selectPlayAction',{type,ball:state.ball});
+  });
+}
+
 el('roll').addEventListener('click',()=>{if(!el('roll').disabled)void act('roll');});
 el('reroll').addEventListener('click',()=>{if(!el('reroll').disabled)void act('reroll',{afterSeq:state.dice?.seq});});
 el('kickoffDraw').addEventListener('click',()=>{if(state?.canDrawKickoff&&!el('kickoffDraw').disabled)void act('drawKickoff',{afterSeq:state.dice?.seq??0});});

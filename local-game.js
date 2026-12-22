@@ -81,6 +81,23 @@
     function newPlayer(nick,slot){const player={nick,teamId:catalog.defaults[slot],teamReady:false,teamLocked:false,token:randomString(40,'0123456789abcdef'),hand:[]};ensurePoints(player,slot);return player;}
     const allReady=room=>room.players.every(p=>p?.teamReady===true);
     const validRoll=value=>Number.isInteger(value)&&value>=1&&value<=6;
+    // Tylko posiadacz piłki może zadeklarować akcję, względem własnego kierunku ataku.
+    function legalActions(room,slot){
+      if(!allReady(room)||room.kickoff?.phase!=='started'||room.possession!==slot)return [];
+      const zone=pitch.forTeam(room.ball,slot);
+      if(!pitch.isZone(zone))return [];
+      return zone===pitch.AWAY_BOX?['shoot']:['pass','shoot'];
+    }
+    function selectPlayAction(room,slot,type){
+      if(!legalActions(room,slot).includes(type)){
+        if(type==='pass'&&room.possession===slot&&pitch.forTeam(room.ball,slot)===pitch.AWAY_BOX)
+          throw Error('W polu karnym rywala można tylko strzelać.');
+        throw Error('Tylko drużyna posiadająca piłkę może wybrać podanie lub strzał.');
+      }
+      room.playAction={slot,type,ball:room.ball};
+      // Na tym etapie jest to deklaracja, nie rozstrzygnięcie akcji.
+    }
+
     const rolled=(room,slot)=>validRoll(room.lastRolls?.[slot]);
     const bothRolled=room=>rolled(room,0)&&rolled(room,1);
     const pendingBot=room=>Number.isInteger(room.botPending);
@@ -91,7 +108,7 @@
       room.rollSeq=Math.max(Number(room.rollSeq)||0,Number(room.dice?.seq)||0);
       room.dice=null;room.lastRolls=[null,null];room.botPending=null;
       room.kickoff={phase:'draw',round:1,rolls:[null,null],winner:null,starter:null};
-      room.possession=null;room.firstPlayRoll=true;
+      room.possession=null;room.playAction=null;room.firstPlayRoll=true;
     }
     function canRoll(room,slot){
       if(!allReady(room)||pendingBot(room))return false;
@@ -115,7 +132,7 @@
     }
     function completeKickoff(room,starter){
       room.kickoff.phase='started';room.kickoff.starter=starter;
-      room.possession=starter;room.ball=pitch.CENTER;room.firstPlayRoll=true;
+      room.possession=starter;room.ball=pitch.CENTER;room.playAction=null;room.firstPlayRoll=true;
       room.lastRolls=[null,null];room.botPending=null;
       room.notice=room.players[starter].nick+' rozpoczyna mecz.';
       // Komputer może wykonać pierwszy zwykły rzut, jeśli został wybrany.
@@ -237,6 +254,10 @@
       if(room.kickoff.phase==='draw'&&(!kickoffBoth(room)&&(room.kickoff.rolls.some(validRoll)||pendingBot(room)))){
         room.kickoff.rolls=[null,null];room.dice=null;room.botPending=null;changed=true;
       }
+      if(room.playAction===undefined||(room.playAction!==null&&
+         (room.playAction.ball!==room.ball||!legalActions(room,room.playAction.slot).includes(room.playAction.type)))){
+        room.playAction=null;changed=true;
+      }
       for(let i=0;i<room.players.length;i++){
         const player=room.players[i];if(!player)continue;
         if(ensurePoints(player,i))changed=true;
@@ -263,6 +284,8 @@
         canChangeTeam:!room.players[slot].teamLocked,
         kickoff:room.kickoff,
         possession:room.possession,
+        playAction:room.playAction,
+        availableActions:legalActions(room,slot),
         canDrawKickoff:allReady(room)&&room.kickoff.phase==='draw',
         canComputerChooseStarter:allReady(room)&&room.kickoff.phase==='choose'&&room.players[room.kickoff.winner]?.isComputer===true,
         canChooseStarter:allReady(room)&&room.kickoff.phase==='choose'&&room.kickoff.winner===slot,
@@ -328,6 +351,10 @@
         if(!allReady(room)||room.kickoff.phase!=='draw')throw Error('Losowanie zostało już zakończone.');
         if(data.afterSeq!==(room.dice?.seq??0))throw Error('Wynik rzutu się zmienił. Spróbuj ponownie.');
         doKickoffDraw(room);
+      }else if(action==='selectPlayAction'){
+        if(!['pass','shoot'].includes(data.type))throw Error('Wybierz podanie lub strzał.');
+        if(data.ball!==room.ball)throw Error('Pozycja piłki się zmieniła. Spróbuj ponownie.');
+        selectPlayAction(room,slot,data.type);
       }else if(action==='roll'){
         if(!allReady(room))throw Error('Poczekaj na wybór reprezentacji przez obu graczy.');
         if(pendingBot(room))throw Error('Poczekaj na rzut komputera.');
@@ -360,7 +387,12 @@
         if(!bot?.isComputer||!allReady(room))throw Error('Brak komputera w meczu.');
         if(!pendingBot(room)||data.afterSeq!==room.botPending)return snapshot(room,slot);
         room.botPending=null;
-        if(room.kickoff.phase==='started')writeRoll(room,botSlot);
+        if(room.kickoff.phase==='started'){
+          // Tymczasowa strategia testowa komputera (bez rozstrzygania akcji).
+          const legal=legalActions(room,botSlot);
+          if(legal.length&&!room.playAction)selectPlayAction(room,botSlot,legal[0]);
+          writeRoll(room,botSlot);
+        }
       }else if(action==='leave'){
         room.players[slot]=null;room.notice=player.nick+' opuścił pokój.';
         if(room.players[1-slot]?.isComputer)room.players[1-slot]=null;

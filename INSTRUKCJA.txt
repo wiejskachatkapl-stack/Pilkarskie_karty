@@ -306,3 +306,15 @@ v1040 – osobne okno losowania rozpoczęcia.
 - Przed losowaniem ani podczas niego nie wykonujemy rzutów meczowych.
 - Grafika sędziego jest jedynie elementem okna, nie jest częścią talii.
 - Wszystkie komunikaty i przyciski PL/EN. Cache PWA: v1040.
+
+v1041 – posiadanie i wybór działania z piłką.
+- Rozpoczynający otrzymuje piłkę w strefie 3.
+- Posiadacz wybiera PODANIE lub STRZAŁ; w strefie 5 liczonej od
+  jego bramki wyłącznie STRZAŁ. Przeciwnik widzi posiadanie i wybór,
+  lecz nie może zadeklarować akcji.
+- Wybór zostaje zapisany w pokoju i nie rozstrzyga jeszcze akcji,
+  nie przemieszcza piłki, nie zmienia posiadania, punktów ani wyniku.
+  Dotychczasowe testowe rzuty kostką pozostają dostępne według v1040.
+- Komputer w trybie testowym wybiera podanie, jeśli dozwolone,
+  a w strefie 5 strzał, przed własnym rzutem. Strategia później.
+- Boisko i grafiki bez zmian, oba języki. Cache PWA: v1041.
