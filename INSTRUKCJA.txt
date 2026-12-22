@@ -371,3 +371,17 @@ v1044 – karty funkcyjne i „wszystko do ataku/obrony”.
   wybranej. Druga spada do 0, wartości zapisane do końca meczu.
 - Podświetlenie dodatkowych legalnych kart na złoto; bot ma prostą
   strategię testową. Liczba kart i grafiki bez zmian. Cache v1044.
+
+v1045 – automatyczne zakończenie meczu.
+- Mecz kończy się przy różnicy co najmniej 3 bramek (nie przy
+  zdobyciu 3 bramek niezależnie od wyniku).
+- Przy pustej talii i pustej ręce co najmniej jednej drużyny kończymy
+  dopiero po rozstrzygnięciu aktywnej akcji, w tym przyznanego nią
+  wolnego/karnego. Nie rozpoczynamy kolejnej zwykłej akcji.
+- Wynik, zwycięzca (lub remis) i przyczyna zapisane w pokoju.
+  Blokujemy rzuty, karty, zmianę statystyk i ruch komputera.
+  Po zwycięskim golu nie dobieramy kart.
+- Drugi gracz zachowuje podgląd wyniku po wyjściu pierwszego;
+  zakończony pokój nie przyjmuje nowych uczestników.
+- Dogrywka później, obecnie remis kończy mecz. PL/EN, boisko bez zmian.
+- Cache PWA: v1045.

@@ -101,7 +101,7 @@
       }
     }
     function legalActions(room,slot){
-      if(!allReady(room)||room.kickoff?.phase!=='started'||room.possession!==slot)return [];
+      if(room.matchEnd||!allReady(room)||room.kickoff?.phase!=='started'||room.possession!==slot)return [];
       if(room.pass&&(room.pass.phase!=='attackRoll'||room.pass.attacker!==slot||room.pass.attackRoll!=null||modeOf(room.pass)==='simulation'))return [];
       if(room.restart?.kind==='penalty')return ['shoot'];
       const zone=pitch.forTeam(room.ball,slot);
@@ -134,7 +134,7 @@
     }
     const pendingBot=room=>Number.isInteger(room.botPending);
     function botReady(room){
-      if(!allReady(room)||room.kickoff?.phase!=='started')return false;
+      if(room.matchEnd||!allReady(room)||room.kickoff?.phase!=='started')return false;
       if(room.pass)return room.players[actor(room.pass)]?.isComputer===true;
       return room.players[room.possession]?.isComputer===true&&legalActions(room,room.possession).length>0;
     }
@@ -148,20 +148,20 @@
       room.botPending=room.botSeq;return true;
     }
     function canRoll(room,slot){
-      if(!allReady(room)||room.kickoff?.phase!=='started')return false;
+      if(room.matchEnd||!allReady(room)||room.kickoff?.phase!=='started')return false;
       // Rzut bez deklaracji oznacza podanie, o ile podanie jest w tej strefie dozwolone.
       if(!room.pass)return legalActions(room,slot).includes('pass');
       return actor(room.pass)===slot&&['attackRoll','defenceRoll'].includes(room.pass.phase);
     }
     function canReroll(room,slot){
-      return allReady(room)&&actor(room.pass)===slot&&SET_PIECE_REROLL[modeOf(room.pass)]&&
+      return !room.matchEnd&&allReady(room)&&actor(room.pass)===slot&&SET_PIECE_REROLL[modeOf(room.pass)]&&
         ['attackBuild','defenceBuild'].includes(room.pass?.phase)&&room.players[slot].points.p>=1;
     }
     function canConfirmPass(room,slot){
-      return actor(room.pass)===slot&&['attackBuild','defenceBuild'].includes(room.pass?.phase);
+      return !room.matchEnd&&actor(room.pass)===slot&&['attackBuild','defenceBuild'].includes(room.pass?.phase);
     }
     function playableCards(room,slot){
-      if(!allReady(room)||room.kickoff?.phase!=='started'||!room.players[slot]||room.restart||
+      if(room.matchEnd||!allReady(room)||room.kickoff?.phase!=='started'||!room.players[slot]||room.restart||
         (room.pass&&!ordinary(room.pass)))return [];
       const x=room.pass,zone=pitch.forTeam(room.ball,slot),active=beforeRoll(room,slot);
       const defence=x&&x.attacker!==slot&&['defenceRoll','defenceBuild'].includes(x.phase);
@@ -185,7 +185,7 @@
       }).map(c=>c.id);
     }
     function canAllIn(room,slot){
-      return allReady(room)&&room.kickoff?.phase==='started'&&beforeRoll(room,slot)&&
+      return !room.matchEnd&&allReady(room)&&room.kickoff?.phase==='started'&&beforeRoll(room,slot)&&
         (!room.pass||['normal','freeKick'].includes(modeOf(room.pass)))&&
         room.restart?.kind!=='penalty'&&room.deck.length===0&&
         room.players.every(p=>p.hand.length>=1)&&!room.players[slot].allIn&&
@@ -208,7 +208,7 @@
       room.rollSeq=Math.max(Number(room.rollSeq)||0,Number(room.dice?.seq)||0);
       room.dice=null;room.lastRolls=[null,null];room.botPending=null;
       room.kickoff={phase:'draw',round:1,rolls:[null,null],winner:null,starter:null};
-      room.possession=null;room.playAction=null;room.pass=null;room.lastPass=null;room.restart=null;room.specialEvent=null;room.firstPlayRoll=true;
+      room.possession=null;room.playAction=null;room.pass=null;room.lastPass=null;room.restart=null;room.specialEvent=null;room.matchEnd=null;room.firstPlayRoll=true;
     }
     function writeRoll(room,slot,reroll=false,kind='play'){
       const player=room.players[slot];
@@ -246,6 +246,18 @@
     }
     function clearAction(room){
       room.pass=null;room.playAction=null;room.botPending=null;room.restart=null;
+    }
+    function endMatchIfNeeded(room){
+      if(room.matchEnd||room.kickoff?.phase!=='started'||!allReady(room))return false;
+      const diff=room.score[0]-room.score[1];
+      // Stały fragment przyznany ostatnią kartą należy jeszcze rozegrać.
+      const outOfCards=room.deck.length===0&&room.players.some(p=>p.hand.length===0);
+      const reason=Math.abs(diff)>=3?'goalDifference':outOfCards&&!room.pass&&!room.restart?'cardsExhausted':null;
+      if(!reason)return false;
+      room.matchEnd={reason,winner:diff===0?null:diff>0?0:1,score:[...room.score]};
+      clearAction(room);
+      room.notice='MECZ ZAKOŃCZONY';
+      return true;
     }
     function setEvent(room,kind,slot,origin,destination){
       room.specialEvent={kind,slot,origin,destination};
@@ -301,7 +313,7 @@
       }else{
         room.notice='Podanie przerwane! Obrońca przejmuje piłkę.';
       }
-      replenish(room,x.attacker);
+      if(Math.abs(room.score[0]-room.score[1])<3)replenish(room,x.attacker);
     }
     function rollPass(room,slot,reroll=false){
       if(reroll){
@@ -533,6 +545,7 @@
         room.pass=null;room.playAction=null;room.botPending=null;changed=true;
       }
       if(room.restart===undefined){room.restart=null;changed=true;}
+      if(room.matchEnd===undefined){room.matchEnd=null;changed=true;}
       if(room.specialEvent===undefined){room.specialEvent=null;changed=true;}
       if(room.pass&&room.pass.mode===undefined){room.pass.mode='normal';changed=true;}
       if(room.lastPass&&room.lastPass.mode===undefined){room.lastPass.mode='normal';changed=true;}
@@ -561,11 +574,12 @@
     function locate(session) {
       const room=load(codeOf(session?.code));
       if(!room)throw Error('Pokój nie istnieje w tej przeglądarce.');
-      const slot=room.players.findIndex(p=>p&&!p.isComputer&&p.token===session?.token);
+      const slot=room.players.findIndex(p=>p&&!p.isComputer&&!p.left&&p.token===session?.token);
       if(slot<0)throw Error('Sesja wygasła.');
       let changed=migrateCards(room);
       // Starsze pokoje nie miały etapu potwierdzania reprezentacji.
       for(const participant of room.players)if(participant&&typeof participant.teamReady!=='boolean'){participant.teamReady=false;changed=true;}
+      if(endMatchIfNeeded(room))changed=true;
       if(scheduleBot(room))changed=true;
       if(changed)save(room);
       return {room,slot,player:room.players[slot]};
@@ -576,7 +590,7 @@
         teams:room.players.map(teamWithPoints),
         readyToPlay:allReady(room),
         canChangeTeam:!room.players[slot].teamLocked,
-        kickoff:room.kickoff,
+        kickoff:room.kickoff,matchEnd:room.matchEnd??null,
         possession:room.possession,
         playAction:room.playAction,restart:room.restart??null,specialEvent:room.specialEvent??null,
         canAllIn:canAllIn(room,slot),allIn:room.players.map(p=>p?.allIn??null),
@@ -608,6 +622,7 @@
       if(action==='join'){
         const nick=nickOf(data.nick),room=load(codeOf(data.code));
         if(!room)throw Error('Nie znaleziono pokoju w tej przeglądarce. To lokalny tryb testowy.');
+        if(room.matchEnd)throw Error('Mecz w tym pokoju został zakończony.');
         const slot=room.players.findIndex(p=>!p);
         if(slot<0)throw Error('Pokój jest pełny.');
         if(room.players.some(p=>p?.nick.toLowerCase()===nick.toLowerCase()))throw Error('Ten nick jest już zajęty w tym pokoju.');
@@ -617,6 +632,7 @@
       }
       const {room,slot,player}=locate(data);
       if(action==='state')return snapshot(room,slot);
+      if(room.matchEnd&&action!=='leave')throw Error('Mecz został zakończony.');
       if(action==='confirmTeam'){
         const team=catalog.get(data.teamId);
         if(!team)throw Error('Nie znaleziono reprezentacji.');
@@ -692,12 +708,20 @@
         room.botPending=null;
         botStep(room,botSlot);
       }else if(action==='leave'){
+        if(room.matchEnd){
+          // Zachowaj obie reprezentacje i wynik końcowy dla gracza,
+          // który nadal ogląda zakończony mecz. Zamknij pokój po wyjściu wszystkich.
+          player.left=true;player.token=null;
+          if(room.players.every(p=>!p||p.isComputer||p.left))storage.removeItem(roomKey(room.code));
+          else save(room);
+          return {ok:true};
+        }
         room.players[slot]=null;room.notice=player.nick+' opuścił pokój.';
         if(room.players[1-slot]?.isComputer)room.players[1-slot]=null;
         if(room.players.some(Boolean)){resetKickoff(room);refillDeck(room);save(room);}else storage.removeItem(roomKey(room.code));
         return {ok:true};
       }else throw Error('Nieznana operacja.');
-      scheduleBot(room);save(room);return snapshot(room,slot);
+      endMatchIfNeeded(room);scheduleBot(room);save(room);return snapshot(room,slot);
     }
     return {run,roomKey};
   }

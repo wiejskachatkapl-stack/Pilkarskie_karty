@@ -596,3 +596,14 @@ html[lang=en] .mode-world::after{font-size:3.3cqw}
   padding:2px 4px;line-height:1.05;font-size:clamp(9px,min(calc(1.15 * var(--play-w)),calc(2.4 * var(--play-h))),16px);
   border-color:#e6c46c;
 }
+
+/* v1045 — końcowy wynik pozostaje na boisku, bez zasłaniania planszy. */
+#game .panel.match-ended .score{color:#ffe49d;text-shadow:0 2px 6px #000}
+#game .panel.match-ended .game-notice{
+  color:#ffe49d;font-weight:900;white-space:normal;
+}
+#game .panel.match-ended .play-action-row{grid-template-columns:1fr;text-align:center}
+#game .panel.match-ended .possession-status{
+  color:#e4ffbd;font-size:clamp(12px,min(calc(1.7 * var(--play-w)),calc(3.2 * var(--play-h))),23px);
+  white-space:normal;text-align:center;
+}

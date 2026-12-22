@@ -1,16 +1,16 @@
 'use strict';
 // Use a scope-specific cache name to avoid interfering with other GitHub Pages apps.
-importScripts('./countries.js?v=1044','./match-cards.js?v=1044');
-const VERSION='1044';
+importScripts('./countries.js?v=1045','./match-cards.js?v=1045');
+const VERSION='1045';
 const SCOPE=self.registration.scope;
 const PREFIX='pgk-pwa:'+SCOPE+':';
 const CACHE=PREFIX+VERSION;
 const FILES=[
-  './','./index.html','./podglad-kart-en.html','./countries.js?v=1044','./match-cards.js?v=1044','./card-palette.js?v=1044','./style.css?v=1044','./app.js?v=1044','./orientation.js?v=1044','./dice.js?v=1044','./pitch-zones.js?v=1044','./local-game.js?v=1044','./pwa.js','./i18n.js?v=1044','./card-language.js?v=1044',
-  './assets/sedzia.webp','./assets/logo-mundial.webp?v=1044','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png',
+  './','./index.html','./podglad-kart-en.html','./countries.js?v=1045','./match-cards.js?v=1045','./card-palette.js?v=1045','./style.css?v=1045','./app.js?v=1045','./orientation.js?v=1045','./dice.js?v=1045','./pitch-zones.js?v=1045','./local-game.js?v=1045','./pwa.js','./i18n.js?v=1045','./card-language.js?v=1045',
+  './assets/sedzia.webp','./assets/logo-mundial.webp?v=1045','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png',
   './icons/icon-maskable-512.png','./icons/favicon.png',
-  './assets/boisko-podklad.webp?v=1025','./assets/menu-rozgrywek.webp?v=1044','./assets/stadion-start.webp',
-  './assets/tlo-karty.webp?v=1044','./assets/tlo-karty-pion.webp?v=1044'
+  './assets/boisko-podklad.webp?v=1025','./assets/menu-rozgrywek.webp?v=1045','./assets/stadion-start.webp',
+  './assets/tlo-karty.webp?v=1045','./assets/tlo-karty-pion.webp?v=1045'
 ];
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{

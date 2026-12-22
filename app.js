@@ -122,6 +122,7 @@ function updatePlayActions(){
   row.classList.toggle('hidden',!show);
   const panel=el('gamePanel');
   panel.classList.toggle('has-play-action',Boolean(show));
+  panel.classList.toggle('match-ended',Boolean(state.matchEnd));
   buttons.classList.toggle('hidden',!allowed.length);
   for(const [id,type] of [['passAction','pass'],['shootAction','shoot']]){
     const button=el(id),canUse=allowed.includes(type);
@@ -154,6 +155,10 @@ function updatePlayActions(){
     el('passTotals').classList.toggle('pass-finished',x.phase==='done'&&!rolling);
   }
   if(!show){el('possessionStatus').textContent='';return;}
+  if(state.matchEnd){
+    el('possessionStatus').textContent=state.matchEnd.winner===null?tr('REMIS'):tr('Wygrywa:')+' '+teamLabel(state,state.matchEnd.winner);
+    return;
+  }
   const label=state.possession===state.slot?tr('Twoja piłka'):tr('Piłka:')+' '+teamLabel(state,state.possession);
   const selected=state.playAction?.type;
   const restart=state.restart?.kind==='penalty'?tr('Rzut karny'):state.restart?.kind==='freeKick'?tr('Rzut wolny'):'';
@@ -190,6 +195,7 @@ function planComputerRoll(delay=1800){
   },delay);
 }
 function settledNotice(next,rollNotice){
+  if(next.matchEnd)return tr('MECZ ZAKOŃCZONY')+' · '+tr(next.matchEnd.reason==='goalDifference'?'3 bramki przewagi':'Brak kart do gry');
   const k=next.kickoff;
   if(k&&k.phase!=='started'){
     const own=k.rolls[next.slot],other=k.rolls[1-next.slot];
