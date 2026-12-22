@@ -112,6 +112,28 @@ function strengthText(base,roll,bonus,total,waiting,penalty=null){
   if(roll==null)return String(base)+' + —'+deduction;
   return base+' + '+roll+(bonus?' + '+bonus:'')+deduction+' = '+total;
 }
+function updateTurnDisplay(show){
+  const active=state.activeSlot, own=state.slot, ended=Boolean(state.matchEnd);
+  const info=el('turnInfo'), turn=el('turnLabel'), task=el('turnTask');
+  info.dataset.turn=ended?'finished':!show?'':active===own?'own':'rival';
+  for(let i=0;i<2;i++){
+    const team=el('gameTeam'+i);
+    team.dataset.side=i===own?'own':'rival';
+    team.dataset.active=String(show&&!ended&&i===active);
+    team.dataset.possession=String(show&&!ended&&i===state.possession);
+  }
+  el('pitchOwn').textContent='↑ '+teamLabel(state,own)+' · '+tr('Twoja połowa');
+  el('pitchRival').textContent='↓ '+teamLabel(state,1-own)+' · '+tr('Połowa rywala');
+  el('pitchOwn').dataset.possession=String(show&&!ended&&state.possession===own);
+  el('pitchRival').dataset.possession=String(show&&!ended&&state.possession===1-own);
+  if(!show){turn.textContent='';task.textContent='';return;}
+  if(ended){turn.textContent=tr('WYNIK ZAPISANY');task.textContent='';return;}
+  turn.textContent=tr(active===own?'TWÓJ RUCH':'RUCH RYWALA')+' · '+teamLabel(state,active);
+  const x=state.pass, label=x?.mode==='simulation'?'Faul/symulant':x?.mode==='penalty'?'Rzut karny':state.restart?.kind==='freeKick'?'Rzut wolny':x?.type==='shoot'?'Strzał':'Podanie';
+  const step=x?{attackRoll:'Rzut ataku',attackBuild:'Karty ataku / zatwierdzenie',defenceRoll:'Rzut obrony',defenceBuild:'Karty obrony / zatwierdzenie'}[x.phase]:
+    state.possessionZone===5?'Wybierz strzał':'Wybierz podanie lub strzał';
+  task.textContent=(x?tr(label)+' · ':'')+tr(step);
+}
 function updatePlayActions(){
   const show=state?.readyToPlay&&state.kickoff?.phase==='started'&&(state.possession===0||state.possession===1);
   const allowed=show?(state.availableActions||[]):[];
@@ -123,6 +145,7 @@ function updatePlayActions(){
   const panel=el('gamePanel');
   panel.classList.toggle('has-play-action',Boolean(show));
   panel.classList.toggle('match-ended',Boolean(state.matchEnd));
+  updateTurnDisplay(show);
   buttons.classList.toggle('hidden',!allowed.length);
   for(const [id,type] of [['passAction','pass'],['shootAction','shoot']]){
     const button=el(id),canUse=allowed.includes(type);
@@ -137,6 +160,8 @@ function updatePlayActions(){
   for(const {element,card} of handItems){
     const playable=show&&state.playableCardIds?.includes(card.id),active=playable&&!locked;
     element.classList.toggle('playable-card',active);
+    element.classList.toggle('unavailable-card',Boolean(show&&!state.matchEnd&&!active));
+    element.dataset.playLabel=active?tr('ZAGRAJ'):'';
     element.classList.toggle('playable-special',active&&card.category==='specjalna');
     element.tabIndex=active?0:-1;
     element.setAttribute('aria-disabled',String(!active));
@@ -159,10 +184,9 @@ function updatePlayActions(){
     el('possessionStatus').textContent=state.matchEnd.winner===null?tr('REMIS'):tr('Wygrywa:')+' '+teamLabel(state,state.matchEnd.winner);
     return;
   }
-  const label=state.possession===state.slot?tr('Twoja piłka'):tr('Piłka:')+' '+teamLabel(state,state.possession);
-  const selected=state.playAction?.type;
+  const label=tr('Piłka:')+' '+teamLabel(state,state.possession)+(state.possession===state.slot?tr(' (Ty)'):'');
   const restart=state.restart?.kind==='penalty'?tr('Rzut karny'):state.restart?.kind==='freeKick'?tr('Rzut wolny'):'';
-  el('possessionStatus').textContent=state.pass?.mode==='simulation'?tr('Faul/symulant — pojedynek kostką'):label+(restart?' · '+restart:'')+(selected&&state.restart?.kind!=='penalty'?' · '+tr(selected==='pass'?'Podanie':'Strzał'):'');
+  el('possessionStatus').textContent=label+(restart?' · '+restart:'');
 }
 function updateGameButtons(){
   if(!state)return;
@@ -259,7 +283,7 @@ function render(next,animateDice=true){
     button.disabled=!canChange;button.title=canChange?(lang==='en'?'Change team: ':'Zmień reprezentację: ')+countryName(country):countryName(country);
     button.setAttribute('aria-label',button.title+' · '+CardLanguage.pointLabel(country));
     change.classList.toggle('hidden',!canChange);
-    el('leagueTeam'+i).textContent=countryName(country);
+    
   }
   el('deckCount').textContent=Number.isInteger(next.deckCount)?String(next.deckCount):'—';
   el('hand').replaceChildren();handItems=[];
@@ -309,8 +333,8 @@ function render(next,animateDice=true){
     }
     updateGameButtons();
   });
-  message(diceView.rolling()&&next.dice?.kind==='play'?next.dice.nick+' rzuca kostką…':settledNotice(next,rollNotice));
-  updateGameButtons();planComputerRoll();
+  message(!next.matchEnd&&diceView.rolling()&&next.dice?.kind==='play'?next.dice.nick+' rzuca kostką…':settledNotice(next,rollNotice));
+  updateGameButtons();planComputerRoll();if(el('league').open)renderLeague();
 }
 let currentView='lobby';
 function setView(view){
@@ -586,8 +610,38 @@ el('copyRoom').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(session.code);message(tr('Skopiowano kod pokoju.'));}
   catch{prompt(tr('Kod pokoju:'),session.code);}
 });
-el('table').addEventListener('click',()=>el('league').showModal());
+function leagueCell(row,value,cls=''){
+  const td=document.createElement('td');td.textContent=String(value);if(cls)td.className=cls;row.append(td);
+}
+function leagueCountry(id){const c=CountryCatalog.get(id);return c?countryName(c):id;}
+function leagueData(){
+  const local=store||GameStore.createStore(localStorage,random,'pgk-local-v1002:'+location.pathname.replace(/index\.html$/,'')+':');
+  return local.run('league');
+}
+function renderLeague(){
+  const rowsEl=el('leagueRows'),matchesEl=el('leagueMatches'),status=el('leagueStatus');
+  rowsEl.replaceChildren();matchesEl.replaceChildren();
+  try{
+    const data=leagueData();
+    status.textContent=data.matches.length?tr('Zakończone mecze:')+' '+data.matches.length+' · '+tr('Wygrana 3 pkt · Remis 1 pkt · Porażka 0 pkt'):tr('Nie rozegrano jeszcze żadnego meczu.');
+    data.rows.forEach((r,i)=>{
+      const row=document.createElement('tr');if(state?.teams?.some(t=>t.id===r.teamId))row.className='league-current';
+      [i+1,leagueCountry(r.teamId),r.played,r.wins,r.draws,r.losses,r.gf+':'+r.ga,(r.gd>0?'+':'')+r.gd,r.points].forEach((value,j)=>leagueCell(row,value,j===1?'league-name':j===8?'league-points':''));
+      rowsEl.append(row);
+    });
+    for(const result of data.matches){
+      const row=document.createElement('tr');
+      const date=new Date(result.finishedAt).toLocaleDateString(lang==='en'?'en-GB':'pl-PL');
+      [date,leagueCountry(result.teams[0]),result.score.join(' : '),leagueCountry(result.teams[1]),tr(result.computer?'Komputer':'Dwóch graczy')].forEach((v,j)=>leagueCell(row,v,j===2?'league-points':''));
+      matchesEl.append(row);
+    }
+  }catch(e){status.textContent=tr('Nie udało się odczytać tabeli wyników.');}
+}
+function openLeague(){renderLeague();if(!el('league').open)el('league').showModal();}
+for(const id of ['table','lobbyTable'])el(id).addEventListener('click',openLeague);
 el('closeLeague').addEventListener('click',()=>el('league').close());
+window.addEventListener('storage',e=>{if(el('league').open&&e.key?.endsWith(':league-results-v1'))renderLeague();});
+
 (async()=>{
   try{
     const stored=JSON.parse(sessionStorage.getItem(storageKey)||'null');

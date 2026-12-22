@@ -44,6 +44,46 @@
     function codeOf(raw){return String(raw||'').trim().toUpperCase();}
     function load(code){const item=storage.getItem(roomKey(code));return item?JSON.parse(item):null;}
     function save(room){storage.setItem(roomKey(room.code),JSON.stringify(room));}
+    // Wyniki są niezależne od pokoju, który może zostać usunięty po wyjściu.
+    const leagueKey=scope+'league-results-v1';
+    function readResults(){
+      const raw=storage.getItem(leagueKey);
+      if(!raw)return [];
+      const list=JSON.parse(raw);
+      if(!Array.isArray(list))throw Error('Nieprawidłowy zapis wyników.');
+      return list;
+    }
+    function ensureMatchId(room){
+      if(room.matchId)return false;
+      room.matchId=room.code+'-'+randomString(24,alphabet);
+      return true;
+    }
+    function persistResult(room){
+      if(!room.matchEnd||!room.players.every(Boolean))return;
+      // Stary zakończony pokój (v1045) też zapisujemy, o ile wciąż istnieje.
+      if(ensureMatchId(room))save(room);
+      const results=readResults();
+      if(results.some(r=>r.id===room.matchId))return;
+      results.push({id:room.matchId,teams:room.players.map((p,i)=>teamOf(p,i).id),
+        score:[...room.matchEnd.score],computer:room.players.some(p=>p.isComputer===true),
+        reason:room.matchEnd.reason,finishedAt:Date.now()});
+      storage.setItem(leagueKey,JSON.stringify(results));
+    }
+    function league(){
+      const results=readResults(), rows=new Map();
+      for(const match of results){
+        for(let i=0;i<2;i++){
+          const teamId=match.teams[i], gf=match.score[i],ga=match.score[1-i];
+          if(!rows.has(teamId))rows.set(teamId,{teamId,played:0,wins:0,draws:0,losses:0,gf:0,ga:0,gd:0,points:0});
+          const row=rows.get(teamId);row.played++;row.gf+=gf;row.ga+=ga;row.gd=row.gf-row.ga;
+          if(gf>ga){row.wins++;row.points+=3;}
+          else if(gf===ga){row.draws++;row.points++;}
+          else row.losses++;
+        }
+      }
+      return {rows:[...rows.values()].sort((a,b)=>b.points-a.points||b.gd-a.gd||b.gf-a.gf||a.teamId.localeCompare(b.teamId)),
+        matches:results.slice().reverse()};
+    }
     function nickOf(raw) {
       const nick=typeof raw==='string'?raw.trim():'';
       if(!nick||nick.length>24||/[\u0000-\u001F\u007F]/.test(nick))throw Error('Wpisz nick od 1 do 24 znaków.');
@@ -208,7 +248,7 @@
       room.rollSeq=Math.max(Number(room.rollSeq)||0,Number(room.dice?.seq)||0);
       room.dice=null;room.lastRolls=[null,null];room.botPending=null;
       room.kickoff={phase:'draw',round:1,rolls:[null,null],winner:null,starter:null};
-      room.possession=null;room.playAction=null;room.pass=null;room.lastPass=null;room.restart=null;room.specialEvent=null;room.matchEnd=null;room.firstPlayRoll=true;
+      room.possession=null;room.playAction=null;room.pass=null;room.lastPass=null;room.restart=null;room.specialEvent=null;room.matchEnd=null;room.matchId=null;room.score=[0,0];room.ball=pitch.CENTER;room.firstPlayRoll=true;
     }
     function writeRoll(room,slot,reroll=false,kind='play'){
       const player=room.players[slot];
@@ -223,7 +263,7 @@
       room.notice=player.nick+(reroll?' powtórzył rzut: ':' wyrzucił ')+result+'.';
     }
     function completeKickoff(room,starter){
-      room.kickoff.phase='started';room.kickoff.starter=starter;
+      room.kickoff.phase='started';room.kickoff.starter=starter;ensureMatchId(room);
       room.possession=starter;room.ball=pitch.CENTER;room.playAction=null;room.pass=null;room.lastPass=null;room.restart=null;room.specialEvent=null;room.firstPlayRoll=true;
       room.lastRolls=[null,null];room.botPending=null;
       room.notice=room.players[starter].nick+' rozpoczyna mecz.';
@@ -582,6 +622,7 @@
       if(endMatchIfNeeded(room))changed=true;
       if(scheduleBot(room))changed=true;
       if(changed)save(room);
+      persistResult(room);
       return {room,slot,player:room.players[slot]};
     }
     function snapshot(room,slot) {
@@ -592,6 +633,7 @@
         canChangeTeam:!room.players[slot].teamLocked,
         kickoff:room.kickoff,matchEnd:room.matchEnd??null,
         possession:room.possession,
+        activeSlot:room.matchEnd||room.kickoff?.phase!=='started'?null:room.pass?actor(room.pass):room.possession,
         playAction:room.playAction,restart:room.restart??null,specialEvent:room.specialEvent??null,
         canAllIn:canAllIn(room,slot),allIn:room.players.map(p=>p?.allIn??null),
         pass:passSnapshot(room.pass),lastPass:room.lastPass??null,
@@ -612,6 +654,7 @@
     }
     function credentials(room,slot){return {code:room.code,token:room.players[slot].token,state:snapshot(room,slot)};}
     function run(action,data={}) {
+      if(action==='league')return league();
       if(action==='create'){
         const nick=nickOf(data.nick);let code;
         do{code=randomString(5,alphabet);}while(load(code));
@@ -721,9 +764,9 @@
         if(room.players.some(Boolean)){resetKickoff(room);refillDeck(room);save(room);}else storage.removeItem(roomKey(room.code));
         return {ok:true};
       }else throw Error('Nieznana operacja.');
-      endMatchIfNeeded(room);scheduleBot(room);save(room);return snapshot(room,slot);
+      endMatchIfNeeded(room);scheduleBot(room);save(room);persistResult(room);return snapshot(room,slot);
     }
-    return {run,roomKey};
+    return {run,roomKey,leagueKey};
   }
   if(typeof module==='object'&&module.exports)module.exports={createStore};
   else root.GameStore={createStore};

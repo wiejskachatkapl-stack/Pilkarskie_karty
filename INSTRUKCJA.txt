@@ -385,3 +385,14 @@ v1045 – automatyczne zakończenie meczu.
   zakończony pokój nie przyjmuje nowych uczestników.
 - Dogrywka później, obecnie remis kończy mecz. PL/EN, boisko bez zmian.
 - Cache PWA: v1045.
+
+v1046 — tabela wyników i czytelność rozgrywki:
+- Każdy zakończony mecz (również z komputerem) zapisuje się raz.
+  Tabela lokalna według reprezentacji: 3 pkt wygrana, 1 remis, 0 porażka.
+  Kolejność: punkty, bilans bramek, zdobyte bramki. Pod tabelą historia wyników.
+- Dostęp do tabeli zarówno z rozgrywki, jak i ekranu startowego.
+  Wyniki zapisane w przeglądarce, niezależnie od usunięcia pokoju.
+- Własna drużyna niebieska, rywal czerwona; kierunki na boisku.
+  Pasek tury pokazuje aktualnego wykonawcę osobno od posiadacza piłki.
+- Dostępne karty świecą zielono (funkcyjne złoto), pozostałe przygasają.
+- PL/EN. Cache PWA v1046.

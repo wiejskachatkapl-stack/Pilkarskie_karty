@@ -607,3 +607,80 @@ html[lang=en] .mode-world::after{font-size:3.3cqw}
   color:#e4ffbd;font-size:clamp(12px,min(calc(1.7 * var(--play-w)),calc(3.2 * var(--play-h))),23px);
   white-space:normal;text-align:center;
 }
+
+/* v1046 — tura, posiadanie, strony boiska i wyraźnie dostępne karty. */
+#game .game-notice{
+  min-height:1.35em;padding:3px 6px;border:1px solid #54676b;border-radius:6px;
+  background:#101a1d;color:#fff;font-weight:700;line-height:1.15;
+  font-size:clamp(10px,min(calc(1.45 * var(--play-w)),calc(2.65 * var(--play-h))),20px);
+  white-space:normal;overflow:visible;text-overflow:clip;
+}
+#game .team[data-side="own"]{--team-color:#65c7ff}
+#game .team[data-side="rival"]{--team-color:#ff8989}
+#game .team[data-side] .team-caption{color:var(--team-color)}
+#game .team[data-active="true"] .team-card{
+  outline:clamp(2px,calc(.4 * var(--play-h)),4px) solid var(--team-color);
+  outline-offset:1px;border-radius:12px;box-shadow:0 0 15px var(--team-color);
+}
+#game .team[data-active="true"] .team-caption{font-weight:900;color:#fff;text-shadow:0 0 8px var(--team-color)}
+#game .turn-info{display:grid;grid-template-columns:1fr;gap:2px;min-width:0;padding:4px 7px;border-radius:7px;border-left:4px solid #65c7ff;background:#142b37}
+#game .turn-info[data-turn="rival"]{border-color:#ff8989;background:#3c2025}
+#game .turn-info[data-turn="finished"]{border-color:#ffd47a;background:#342d1e;text-align:center}
+#game .turn-label{margin:0;color:#fff;font-size:clamp(12px,min(calc(1.6 * var(--play-w)),calc(2.9 * var(--play-h))),22px);font-weight:900;line-height:1.08;overflow-wrap:anywhere}
+#game .turn-task,#game .possession-status{
+  margin:0;color:#e3e9ee;font-size:clamp(9px,min(calc(1.24 * var(--play-w)),calc(2.3 * var(--play-h))),16px);
+  font-weight:650;line-height:1.12;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;
+}
+#game .turn-task:empty{display:none}
+#game .turn-info[data-turn="own"] .turn-label{color:#b6edff}
+#game .turn-info[data-turn="rival"] .turn-label{color:#ffc1c1}
+#game .turn-info[data-turn="finished"] .turn-label{color:#ffdc91}
+#game .slot.filled{position:relative}
+#game .slot.unavailable-card img{filter:brightness(.58) saturate(.72)}
+#game .slot.playable-card{
+  outline:clamp(3px,calc(.65 * var(--play-h)),6px) solid #b5ff69;
+  outline-offset:-3px;border-radius:9px;box-shadow:inset 0 0 9px #b5ff69,0 0 13px #86ff52;
+  z-index:2;
+}
+#game .slot.playable-card::after{
+  content:attr(data-play-label);position:absolute;top:3%;left:50%;transform:translateX(-50%);
+  max-width:90%;padding:2px 6px;border-radius:4px;background:#b5ff69;color:#12240b;
+  font-size:clamp(8px,min(calc(1 * var(--play-w)),calc(2.1 * var(--play-h))),15px);
+  line-height:1;font-weight:900;pointer-events:none;white-space:nowrap;
+}
+#game .slot.playable-special{outline-color:#ffe27c;box-shadow:inset 0 0 9px #ffe27c,0 0 13px #ffd65a}
+#game .slot.playable-special::after{background:#ffe27c;color:#352507}
+#game .slot.playable-card:focus-visible{outline-color:white}
+#game .pitch-side{
+  position:absolute;z-index:2;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:90%;
+  border:1px solid var(--side-color);border-radius:7px;padding:3px 7px;color:#fff;background:var(--side-bg);
+  font-size:clamp(9px,min(calc(1.3 * var(--play-w)),calc(2.25 * var(--play-h))),17px);
+  text-align:center;font-weight:800;line-height:1.12;pointer-events:none;overflow-wrap:anywhere;
+}
+#game .pitch-rival{top:23%;--side-color:#ff8989;--side-bg:#5e2027e8}
+#game .pitch-own{top:77%;--side-color:#65c7ff;--side-bg:#124568e8}
+#game .pitch-side[data-possession="true"]{box-shadow:0 0 0 2px #fff,0 0 12px var(--side-color)}
+#game .ball{z-index:3}
+.league-shortcut{
+  display:block;margin:7px auto 0;padding:4px 12px;border:1px solid #aebac9;border-radius:6px;
+  background:#152538;color:#e8f2ff;font-weight:800;font-size:clamp(10px,1.1vw,14px);
+}
+#league{width:min(900px,96vw);max-width:96vw;max-height:92dvh;padding:clamp(9px,2vw,20px);overflow:hidden;background:#141e25}
+#league .league-header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#league .league-header h2{margin:0;font-size:clamp(18px,3vw,27px)}
+#league .league-header button{height:auto;min-height:28px;padding:5px 12px;font-size:clamp(10px,1.5vw,16px)}
+#league .league-status{margin:7px 0;font-size:clamp(11px,1.5vw,14px);color:#e2edfa}
+#league .league-scroll{overflow:auto;max-height:calc(92dvh - 100px);overscroll-behavior:contain}
+#league table{font-variant-numeric:tabular-nums;margin:0 0 12px;font-size:clamp(10px,1.5vw,15px);border-collapse:separate;border-spacing:0}
+#league th,#league td{padding:clamp(4px,1vw,10px);text-align:center;white-space:nowrap}
+#league th{background:#283c48;position:sticky;top:0;z-index:1;color:#eaf5ff}
+#league .league-name,#league .league-standings th:nth-child(2){text-align:left}
+#league tr.league-current{background:#203b4c}
+#league .league-points{font-weight:900;color:#d0ff8d}
+#league h3{margin:10px 0;font-size:clamp(14px,2vw,20px)}
+@media(max-height:420px) and (orientation:landscape){
+  #game .turn-info{padding:2px 4px;gap:1px;border-left-width:3px}
+  #game .game-notice{padding:1px 3px}
+  #league .league-scroll{max-height:calc(92dvh - 72px)}
+  .league-shortcut{margin-top:3px;padding:2px 8px}
+}

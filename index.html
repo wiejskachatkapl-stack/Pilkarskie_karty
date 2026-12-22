@@ -9,17 +9,17 @@
   <link rel="icon" href="./icons/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <title>Mundial</title>
-  <link rel="stylesheet" href="./style.css?v=1045">
-  <script defer src="./i18n.js?v=1045"></script>
-  <script defer src="./countries.js?v=1045"></script>
-  <script defer src="./match-cards.js?v=1045"></script>
-  <script defer src="./card-palette.js?v=1045"></script>
-  <script defer src="./card-language.js?v=1045"></script>
-  <script defer src="./pitch-zones.js?v=1045"></script>
-  <script defer src="./local-game.js?v=1045"></script>
-  <script defer src="./orientation.js?v=1045"></script>
-  <script defer src="./dice.js?v=1045"></script>
-  <script defer src="./app.js?v=1045"></script>
+  <link rel="stylesheet" href="./style.css?v=1046">
+  <script defer src="./i18n.js?v=1046"></script>
+  <script defer src="./countries.js?v=1046"></script>
+  <script defer src="./match-cards.js?v=1046"></script>
+  <script defer src="./card-palette.js?v=1046"></script>
+  <script defer src="./card-language.js?v=1046"></script>
+  <script defer src="./pitch-zones.js?v=1046"></script>
+  <script defer src="./local-game.js?v=1046"></script>
+  <script defer src="./orientation.js?v=1046"></script>
+  <script defer src="./dice.js?v=1046"></script>
+  <script defer src="./app.js?v=1046"></script>
   <script defer src="./pwa.js"></script>
 </head>
 <body>
@@ -33,8 +33,8 @@
     <section class="start-hero" aria-label="Mundial">
       <h1 class="visually-hidden">Mundial</h1>
       <picture class="start-picture">
-        <source media="(max-width: 700px) and (orientation: portrait)" srcset="./assets/tlo-karty-pion.webp?v=1045">
-        <img class="start-scene" src="./assets/tlo-karty.webp?v=1045" alt="Mundial: sześć ożywionych kart rozgrywa mecz na stadionie">
+        <source media="(max-width: 700px) and (orientation: portrait)" srcset="./assets/tlo-karty-pion.webp?v=1046">
+        <img class="start-scene" src="./assets/tlo-karty.webp?v=1046" alt="Mundial: sześć ożywionych kart rozgrywa mecz na stadionie">
       </picture>
     </section>
     <nav class="language-choice" aria-label="Language"><button type="button" data-lang="pl">🇵🇱 Polski</button><button type="button" data-lang="en">🇬🇧 English</button></nav>
@@ -50,8 +50,9 @@
           <input id="code" maxlength="5" autocomplete="off" placeholder="Wpisz kod pokoju" autocapitalize="characters">
           <button id="join" type="button" class="start-button start-secondary">DOŁĄCZ DO POKOJU <span aria-hidden="true">→</span></button>
         </form>
+        <button type="button" class="league-shortcut" id="lobbyTable">TABELA LIGI</button>
         <button id="installApp" type="button" class="install-app" hidden>ZAINSTALUJ APLIKACJĘ <span aria-hidden="true">↓</span></button>
-        <p class="local-info">Tryb testowy — z komputerem lub z graczem w drugiej karcie. · v1045</p>
+        <p class="local-info">Tryb testowy — z komputerem lub z graczem w drugiej karcie. · v1046</p>
         <p id="lobbyStatus" class="message" aria-live="polite"></p>
       </div>
     </section>
@@ -59,13 +60,13 @@
 
   <main id="modeScreen" class="pre-match mode-screen hidden" aria-label="Wybór rozgrywki">
     <header class="setup-bar">
-      <span>Gracz: <strong id="modeNick"></strong> <small class="version-mark">v1045</small></span>
+      <span>Gracz: <strong id="modeNick"></strong> <small class="version-mark">v1046</small></span>
       <button type="button" class="setup-room" id="modeRoom">Pokój: <strong id="modeCode"></strong> · Kopiuj</button>
       <button type="button" class="fullscreen-toggle" aria-label="Włącz pełny ekran" aria-pressed="false" title="Pełny ekran">⛶</button><button type="button" class="setup-exit" id="modeExit">WYJŚCIE</button>
     </header>
     <div class="mode-art-area">
       <div class="mode-art">
-        <img src="./assets/menu-rozgrywek.webp?v=1045" alt="" draggable="false">
+        <img src="./assets/menu-rozgrywek.webp?v=1046" alt="" draggable="false">
         <h1 class="visually-hidden">Mundial — wybierz rozgrywkę</h1>
         <button type="button" class="mode-hit mode-single" id="modeSingle" aria-label="Mecz pojedynczy"><span class="visually-hidden">Mecz pojedynczy</span></button>
         <button type="button" class="mode-hit mode-nations" id="modeNations" aria-label="Liga Narodów"><span class="visually-hidden">Liga Narodów</span></button>
@@ -81,7 +82,7 @@
 
   <main id="setupCountry" class="pre-match country-screen hidden" aria-labelledby="setupTitle">
     <header class="setup-bar">
-      <span>Gracz: <strong id="setupNick"></strong> <small class="version-mark">v1045</small></span>
+      <span>Gracz: <strong id="setupNick"></strong> <small class="version-mark">v1046</small></span>
       <button type="button" class="setup-room" id="setupRoom">Pokój: <strong id="setupCode"></strong> · Kopiuj</button>
       <button type="button" class="fullscreen-toggle" aria-label="Włącz pełny ekran" aria-pressed="false" title="Pełny ekran">⛶</button><button type="button" class="setup-exit" id="setupExit">WYJŚCIE</button>
     </header>
@@ -120,11 +121,11 @@
     <section class="panel" id="gamePanel">
       <header class="topline"><span>Gracz: <strong id="playerNick"></strong></span><button class="room-label" id="copyRoom" title="Kopiuj kod pokoju">Pokój: <strong id="roomCode"></strong></button><button type="button" class="fullscreen-toggle" aria-label="Włącz pełny ekran" aria-pressed="false" title="Pełny ekran">⛶</button></header>
       <div class="teams">
-        <div class="team">
+        <div class="team" id="gameTeam0">
           <button type="button" class="team-card" id="teamButton0" disabled><img id="teamImage0" src="./assets/countries/europa/polska.webp" alt="Polska"></button>
           <div class="team-caption"><span id="nick0" class="team-nick"></span><button type="button" class="team-change hidden" id="teamChange0">Zmień</button></div>
         </div>
-        <div class="team">
+        <div class="team" id="gameTeam1">
           <button type="button" class="team-card" id="teamButton1" disabled><img id="teamImage1" src="./assets/countries/ameryka-poludniowa/brazylia.webp" alt="Brazylia"></button>
           <div class="team-caption"><span id="nick1" class="team-nick"></span><button type="button" class="team-change hidden" id="teamChange1">Zmień</button></div>
         </div>
@@ -136,7 +137,11 @@
         <span id="defenceStrength"></span>
       </div>
       <div class="play-action-row hidden" id="playActionRow">
-        <p id="possessionStatus" class="possession-status" aria-live="polite"></p>
+        <div class="turn-info" id="turnInfo">
+          <p id="turnLabel" class="turn-label" aria-live="polite"></p>
+          <p id="possessionStatus" class="possession-status"></p>
+          <p id="turnTask" class="turn-task" aria-live="polite"></p>
+        </div>
         <div class="play-action-buttons hidden" id="playActionButtons" role="group" aria-label="Wybór działania z piłką">
           <button type="button" class="metal-button" id="passAction" aria-pressed="false" disabled>PODANIE</button>
           <button type="button" class="metal-button" id="shootAction" aria-pressed="false" disabled>STRZAŁ</button>
@@ -154,7 +159,7 @@
         <div class="deck-count">Talia: <strong id="deckCount">—</strong></div>
         <div class="deck-space" aria-hidden="true">
           <div class="deck-stack">
-            <div class="deck-back"><img src="./assets/logo-mundial.webp?v=1045" alt="" draggable="false"></div>
+            <div class="deck-back"><img src="./assets/logo-mundial.webp?v=1046" alt="" draggable="false"></div>
           </div>
         </div>
         <button type="button" id="draw" class="red rail-button" title="Karty dobierane są po zakończeniu ruchu." disabled>DOBIERZ KARTĘ</button>
@@ -190,6 +195,8 @@
       <div class="pitch-inner">
         <img src="./assets/boisko-podklad.webp?v=1025" alt="Pionowe boisko z pięcioma pasami murawy i dwiema bramkami">
         <span class="pitch-center-circle" aria-hidden="true"></span>
+        <span class="pitch-side pitch-rival" id="pitchRival"></span>
+        <span class="pitch-side pitch-own" id="pitchOwn"></span>
         <span class="ball" id="ball" aria-label="Pozycja piłki">⚽</span>
       </div>
     </section>
@@ -258,7 +265,16 @@
       </div>
     </section>
   </main>
-  <dialog id="league"><h2>Tabela ligi</h2><p>To wersja testowa. Zasady ligi i zapis wyników dodamy po ustaleniu mechaniki gry.</p><table><thead><tr><th>Państwo</th><th>M</th><th>Pkt</th></tr></thead><tbody><tr><td id="leagueTeam0">Polska</td><td>—</td><td>—</td></tr><tr><td id="leagueTeam1">Brazylia</td><td>—</td><td>—</td></tr></tbody></table><button id="closeLeague" class="red">ZAMKNIJ</button></dialog>
+  <dialog id="league" aria-labelledby="leagueTitle">
+    <header class="league-header"><h2 id="leagueTitle">Tabela ligi</h2><button id="closeLeague" class="metal-button">ZAMKNIJ</button></header>
+    <p id="leagueStatus" class="league-status" aria-live="polite"></p>
+    <div class="league-scroll"><table class="league-standings">
+      <thead><tr><th>#</th><th>Państwo</th><th title="Mecze">M</th><th id="leagueWin" title="Wygrane">W</th><th id="leagueDraw" title="Remisy">R</th><th id="leagueLoss" title="Porażki">P</th><th title="Bramki zdobyte i stracone">Bramki</th><th title="Różnica bramek">RB</th><th title="Punkty">Pkt</th></tr></thead>
+      <tbody id="leagueRows"></tbody></table>
+      <h3>Wyniki meczów</h3>
+      <table class="league-matches"><thead><tr><th>Data</th><th>Drużyna 1</th><th>Wynik</th><th>Drużyna 2</th><th>Tryb</th></tr></thead><tbody id="leagueMatches"></tbody></table>
+    </div>
+  </dialog>
   <dialog id="countryPicker" aria-labelledby="countryTitle">
     <div class="country-header">
       <h2 id="countryTitle">Wybierz reprezentację</h2>
